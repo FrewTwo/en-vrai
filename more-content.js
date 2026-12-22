@@ -150,65 +150,65 @@ addLesson('real','clarify','When you don’t catch what someone says',5,'Attends
 ['Ask someone to explain differently.',['Je prends la carte.','Je pars demain.','Tu peux expliquer autrement ?'],2,'Autrement means in another way.']],[
 ['« Tu peux parler moins vite ? » means…',['Can you speak less quickly?','Can you pay less?','Can you arrive earlier?'],0,'Moins vite means less quickly.'],
 ['You understood after clarification.',['Ah, d’accord, je vois !','C’est combien ?','J’ai une valise.'],0,'Je vois acknowledges understanding.']]);
-function addPractice(id,rows){practiceSets.find(s=>s.id===id).items.push(...rows.map(q=>({q:q[0],options:q[1],answer:q[2],why:q[3],...(q[4]?{audio:q[4]}:{})})))}
+function addPractice(id,rows){practiceSets.find(s=>s.id===id).items.push(...rows.map(q=>({difficulty:q[0],q:q[1],options:q[2],answer:q[3],why:q[4],...(q[5]?{audio:q[5]}:{})})))}
 addPractice('natural',[
-['Your hotel room is ready. Ask for the Wi-Fi password.',['Quel est le mot de passe Wi-Fi ?','Je réclame le code de l’Internet.','Où est votre réseau informatique ?'],0,'Mot de passe Wi-Fi is a common straightforward phrase.'],
-['You meet a new friend and want to ask where they are from.',['D’où proviens-tu géographiquement ?','Tu viens d’où ?','Quelle est ton origine de provenance ?'],1,'Tu viens d’où ? is a natural everyday question.'],
-['A stranger asks you for directions but you are not sure.',['Je ne suis pas certain de mes connaissances topographiques.','Je suis la direction.','Désolé, je ne sais pas.'],2,'A simple apology and an honest answer are enough.'],
-['Ask a server politely if you can pay by card.',['Je peux payer par carte ?','Je souhaite effectuer une transaction électronique.','Carte !'],0,'This is a very common polite request.'],
-['Your friend is running late. Reassure them.',['Je vous informe que le retard est sans conséquence.','T’inquiète, prends ton temps.','Je suis le temps.'],1,'These short friendly phrases are common in conversations.'],
-['Tell someone you really liked the city.',['J’ai adoré cette ville !','La commune a obtenu mon approbation.','Je suis aimé la ville.'],0,'J’ai adoré conveys enthusiasm naturally.'],
-['Make plans to meet around noon.',['Je propose une rencontre à une heure approximative du milieu de la journée.','Mange midi route.','On se retrouve vers midi ?'],2,'On se retrouve vers… is a useful planning expression.'],
-['You didn’t catch something a friend said.',['Attends, j’ai pas compris.','Veuillez fournir une clarification exhaustive.','Je suis compris.'],0,'Attends, j’ai pas compris is natural among friends.']
+['A2','Your hotel room is ready. Ask for the Wi-Fi password.',['Quel est le mot de passe Wi-Fi ?','Je réclame le code de l’Internet.','Où est votre réseau informatique ?'],0,'Mot de passe Wi-Fi is a common straightforward phrase.'],
+['A1','You meet a new friend and want to ask where they are from.',['D’où proviens-tu géographiquement ?','Tu viens d’où ?','Quelle est ton origine de provenance ?'],1,'Tu viens d’où ? is a natural everyday question.'],
+['A1','A stranger asks you for directions but you are not sure.',['Je ne suis pas certain de mes connaissances topographiques.','Je suis la direction.','Désolé, je ne sais pas.'],2,'A simple apology and an honest answer are enough.'],
+['A1','Ask a server politely if you can pay by card.',['Je peux payer par carte ?','Je souhaite effectuer une transaction électronique.','Carte !'],0,'This is a very common polite request.'],
+['B1','Your friend is running late. Reassure them.',['Je vous informe que le retard est sans conséquence.','T’inquiète, prends ton temps.','Je suis le temps.'],1,'These short friendly phrases are common in conversations.'],
+['A2','Tell someone you really liked the city.',['J’ai adoré cette ville !','La commune a obtenu mon approbation.','Je suis aimé la ville.'],0,'J’ai adoré conveys enthusiasm naturally.'],
+['A2','Make plans to meet around noon.',['Je propose une rencontre à une heure approximative du milieu de la journée.','Mange midi route.','On se retrouve vers midi ?'],2,'On se retrouve vers… is a useful planning expression.'],
+['B1','You didn’t catch something a friend said.',['Attends, j’ai pas compris.','Veuillez fournir une clarification exhaustive.','Je suis compris.'],0,'Attends, j’ai pas compris is natural among friends.']
 ]);
 const newOrder=[
-['Can I pay by card?',['par carte','payer','Je peux'],['Je peux','payer','par carte'],'Je peux payer par carte ?','Je peux + infinitive asks permission.'],
-['I have a reservation.',['une réservation','J’ai'],['J’ai','une réservation'],'J’ai une réservation.','J’ai is the present form of avoir.'],
-['I don’t know.',['pas','sais','Je','ne'],['Je','ne','sais','pas'],'Je ne sais pas.','Ne… pas surrounds the conjugated verb.'],
-['I missed my train.',['mon train','raté','J’ai'],['J’ai','raté','mon train'],'J’ai raté mon train.','J’ai + raté describes a completed action.'],
-['Where do you live?',['où','Tu','habites'],['Tu','habites','où'],'Tu habites où ?','Où at the end is common in spoken questions.'],
-['We will meet tomorrow.',['demain','retrouve','On','se'],['On','se','retrouve','demain'],'On se retrouve demain.','Se retrouver means meet up.'],
-['Can you repeat, please?',['répéter','Vous pouvez','s’il vous plaît'],['Vous pouvez','répéter','s’il vous plaît'],'Vous pouvez répéter, s’il vous plaît ?','Pouvoir with an infinitive is useful for polite requests.'],
-['I like watching movies.',['des films','J’aime bien','regarder'],['J’aime bien','regarder','des films'],'J’aime bien regarder des films.','Aimer bien + infinitive expresses a preference.']
+['A1','Can I pay by card?',['par carte','payer','Je peux'],['Je peux','payer','par carte'],'Je peux payer par carte ?','Je peux + infinitive asks permission.'],
+['A1','I have a reservation.',['une réservation','J’ai'],['J’ai','une réservation'],'J’ai une réservation.','J’ai is the present form of avoir.'],
+['A1','I don’t know.',['pas','sais','Je','ne'],['Je','ne','sais','pas'],'Je ne sais pas.','Ne… pas surrounds the conjugated verb.'],
+['A2','I missed my train.',['mon train','raté','J’ai'],['J’ai','raté','mon train'],'J’ai raté mon train.','J’ai + raté describes a completed action.'],
+['A1','Where do you live?',['où','Tu','habites'],['Tu','habites','où'],'Tu habites où ?','Où at the end is common in spoken questions.'],
+['A2','We will meet tomorrow.',['demain','retrouve','On','se'],['On','se','retrouve','demain'],'On se retrouve demain.','Se retrouver means meet up.'],
+['A1','Can you repeat, please?',['répéter','Vous pouvez','s’il vous plaît'],['Vous pouvez','répéter','s’il vous plaît'],'Vous pouvez répéter, s’il vous plaît ?','Pouvoir with an infinitive is useful for polite requests.'],
+['A1','I like watching movies.',['des films','J’aime bien','regarder'],['J’aime bien','regarder','des films'],'J’aime bien regarder des films.','Aimer bien + infinitive expresses a preference.']
 ];
-practiceSets.find(s=>s.id==='order').items.push(...newOrder.map(q=>({type:'order',q:q[0],tokens:q[1],correct:q[2],model:q[3],why:q[4]})));
+practiceSets.find(s=>s.id==='order').items.push(...newOrder.map(q=>({difficulty:q[0],type:'order',q:q[1],tokens:q[2],correct:q[3],model:q[4],why:q[5]})));
 addPractice('fill',[
-['Je cherche ___ gare.',['le','la','un'],1,'Gare is feminine.'],
-['Vous pouvez parler plus ___ ?',['lentement','loin','hier'],0,'Plus lentement means more slowly.'],
-['Je voudrais une table ___ deux.',['avec','pour','de'],1,'Pour deux means for two people.'],
-['J’ai faim, on va ___ ?',['manger','mangé','mangeait'],0,'Va + infinitive is a natural way to suggest an action.'],
-['Je viens ___ États-Unis.',['du','des','de le'],1,'Des États-Unis is used for from the United States.'],
-['Hier, j’___ visité le musée.',['ai','est','as'],0,'J’ai visité describes a completed action.'],
-['Ça te ___ d’aller te balader ?',['dit','fait','arrive'],0,'Ça te dit de… is a common invitation.'],
-['Je suis en retard ___ le bus était en retard aussi.',['mais','parce que','donc que'],1,'Parce que explains the reason.']
+['A1','Je cherche ___ gare.',['le','la','un'],1,'Gare is feminine.'],
+['A2','Vous pouvez parler plus ___ ?',['lentement','loin','hier'],0,'Plus lentement means more slowly.'],
+['A1','Je voudrais une table ___ deux.',['avec','pour','de'],1,'Pour deux means for two people.'],
+['A1','J’ai faim, on va ___ ?',['manger','mangé','mangeait'],0,'Va + infinitive is a natural way to suggest an action.'],
+['A2','Je viens ___ États-Unis.',['du','des','de le'],1,'Des États-Unis is used for from the United States.'],
+['A2','Hier, j’___ visité le musée.',['ai','est','as'],0,'J’ai visité describes a completed action.'],
+['B1','Ça te ___ d’aller te balader ?',['dit','fait','arrive'],0,'Ça te dit de… is a common invitation.'],
+['A2','Je suis en retard ___ le bus était en retard aussi.',['mais','parce que','donc que'],1,'Parce que explains the reason.']
 ]);
 addPractice('listen',[
-['Listen and identify the meaning.',['I’m looking for the station.','I’m at the hotel.','I have a reservation.'],0,'Chercher means to look for.','Je cherche la gare.'],
-['Listen and identify the meaning.',['What’s your name?','What time are you leaving?','Where do you come from?'],2,'Tu viens d’où asks origin.','Tu viens d’où ?'],
-['Listen and identify the meaning.',['The room is ready.','The room is expensive.','The room is closed.'],0,'La chambre means room.','La chambre est prête.'],
-['Listen and identify the meaning.',['I have an allergy.','I have a ticket.','I have an idea.'],0,'Une allergie means an allergy.','J’ai une allergie.'],
-['Listen and identify the meaning.',['I missed my train.','I bought a train ticket.','I’m on the train.'],0,'Rater means miss in this context.','J’ai raté mon train.'],
-['Listen and identify the meaning.',['We meet yesterday.','Shall we meet around noon?','We’re leaving tonight.'],1,'Vers midi means around noon.','On se retrouve vers midi ?'],
-['Listen and identify the meaning.',['I can’t hear you well.','I can’t see you.','I disagree.'],0,'Entendre means hear.','Je vous entends mal.'],
-['Listen and identify the meaning.',['Don’t worry, take your time.','Hurry up, we’re late.','Wait, I need a ticket.'],0,'Prends ton temps means take your time.','T’inquiète, prends ton temps.']
+['A1','Listen and identify the meaning.',['I’m looking for the station.','I’m at the hotel.','I have a reservation.'],0,'Chercher means to look for.','Je cherche la gare.'],
+['A1','Listen and identify the meaning.',['What’s your name?','What time are you leaving?','Where do you come from?'],2,'Tu viens d’où asks origin.','Tu viens d’où ?'],
+['A1','Listen and identify the meaning.',['The room is ready.','The room is expensive.','The room is closed.'],0,'La chambre means room.','La chambre est prête.'],
+['A1','Listen and identify the meaning.',['I have an allergy.','I have a ticket.','I have an idea.'],0,'Une allergie means an allergy.','J’ai une allergie.'],
+['A2','Listen and identify the meaning.',['I missed my train.','I bought a train ticket.','I’m on the train.'],0,'Rater means miss in this context.','J’ai raté mon train.'],
+['A2','Listen and identify the meaning.',['We meet yesterday.','Shall we meet around noon?','We’re leaving tonight.'],1,'Vers midi means around noon.','On se retrouve vers midi ?'],
+['A2','Listen and identify the meaning.',['I can’t hear you well.','I can’t see you.','I disagree.'],0,'Entendre means hear.','Je vous entends mal.'],
+['B1','Listen and identify the meaning.',['Don’t worry, take your time.','Hurry up, we’re late.','Wait, I need a ticket.'],0,'Prends ton temps means take your time.','T’inquiète, prends ton temps.']
 ]);
 addPractice('register',[
-['You ask a museum employee where the toilets are.',['Excusez-moi, où sont les toilettes ?','Yo, les toilettes c’est où ?','Montre-moi les toilettes.'],0,'A simple polite question works with an unfamiliar person.'],
-['Tell a close friend you’ll arrive soon.',['Je vous informe de mon arrivée prochaine.','T’inquiète, j’arrive bientôt.','Veuillez agréer mon arrivée.'],1,'This is a friendly casual update.'],
-['You write a message to confirm a hotel booking.',['Mdr, c’est bon ?','Wesh, confirme.','Bonjour, je souhaiterais confirmer ma réservation.'],2,'Use standard phrasing when writing to a service provider.'],
-['Your friend asks whether you enjoyed the concert.',['C’était trop bien !','Je vous prie de recevoir mes salutations.','Selon mes conclusions, le concert fut admissible.'],0,'Trop bien is natural in an informal conversation.'],
-['You ask an unfamiliar person who is older than you to repeat.',['Tu peux répéter, là ?','Excusez-moi, pourriez-vous répéter ?','Répète.'],1,'Vous and a polite request are a safe starting point.'],
-['You’re texting a close friend. What is a casual way to agree?',['Veuillez noter mon assentiment.','Je souhaite avancer vers une solution.','Ça marche !'],2,'Ça marche accepts a plan naturally.'],
-['Choose a neutral way to disagree in a discussion.',['Je ne suis pas tout à fait d’accord.','Tu dis n’importe quoi.','Mdr, la flemme.'],0,'This phrase leaves room for a different opinion.'],
-['You want to thank a hotel receptionist before leaving.',['Ouais, ciao.','Merci beaucoup, bonne journée !','Tkt, à plus.'],1,'Merci and bonne journée are friendly and appropriate.']
+['A1','You ask a museum employee where the toilets are.',['Excusez-moi, où sont les toilettes ?','Yo, les toilettes c’est où ?','Montre-moi les toilettes.'],0,'A simple polite question works with an unfamiliar person.'],
+['B1','Tell a close friend you’ll arrive soon.',['Je vous informe de mon arrivée prochaine.','T’inquiète, j’arrive bientôt.','Veuillez agréer mon arrivée.'],1,'This is a friendly casual update.'],
+['B1','You write a message to confirm a hotel booking.',['Mdr, c’est bon ?','Wesh, confirme.','Bonjour, je souhaiterais confirmer ma réservation.'],2,'Use standard phrasing when writing to a service provider.'],
+['A2','Your friend asks whether you enjoyed the concert.',['C’était trop bien !','Je vous prie de recevoir mes salutations.','Selon mes conclusions, le concert fut admissible.'],0,'Trop bien is natural in an informal conversation.'],
+['B1','You ask an unfamiliar person who is older than you to repeat.',['Tu peux répéter, là ?','Excusez-moi, pourriez-vous répéter ?','Répète.'],1,'Vous and a polite request are a safe starting point.'],
+['A2','You’re texting a close friend. What is a casual way to agree?',['Veuillez noter mon assentiment.','Je souhaite avancer vers une solution.','Ça marche !'],2,'Ça marche accepts a plan naturally.'],
+['B1','Choose a neutral way to disagree in a discussion.',['Je ne suis pas tout à fait d’accord.','Tu dis n’importe quoi.','Mdr, la flemme.'],0,'This phrase leaves room for a different opinion.'],
+['A1','You want to thank a hotel receptionist before leaving.',['Ouais, ciao.','Merci beaucoup, bonne journée !','Tkt, à plus.'],1,'Merci and bonne journée are friendly and appropriate.']
 ]);
 addPractice('mistakes',[
-['Which asks if someone speaks English?',['Vous parlez anglais ?','Vous parlez en anglais vous ?','Vous êtes parler anglais ?'],0,'Parler anglais takes no en in this question.'],
-['Which says “I’m going to my friend’s place”?',['Je vais à mon ami.','Je vais chez mon ami.','Je vais mon ami.'],1,'Chez is used for a person’s home or place.'],
-['Which means “I’m 20 years old”?',['Je suis âgé 20.','Je fais 20 années.','J’ai 20 ans.'],2,'French uses avoir for age.'],
-['Which says “I’m cold”?',['J’ai froid.','Je suis froid.','Je fais froid.'],0,'Avoir froid describes the feeling of being cold.'],
-['Which means “I’m going to Paris”?',['Je vais en Paris.','Je vais à Paris.','Je vais Paris.'],1,'À is used with most cities.'],
-['Which means “a nice day”?',['Un beau journée.','Une beau journée.','Une belle journée.'],2,'Journée is feminine, so belle agrees with it.'],
-['Which means “I need help”?',['J’ai besoin d’aide.','Je suis besoin aide.','J’ai besoin aide.'],0,'Avoir besoin de is the full expression; de elides before aide.'],
-['Which means “I’m waiting for the bus”?',['J’attends pour le bus.','J’attends le bus.','Je regarde pour le bus.'],1,'Attendre takes a direct object in this context.']
+['A1','Which asks if someone speaks English?',['Vous parlez anglais ?','Vous parlez en anglais vous ?','Vous êtes parler anglais ?'],0,'Parler anglais takes no en in this question.'],
+['A2','Which says “I’m going to my friend’s place”?',['Je vais à mon ami.','Je vais chez mon ami.','Je vais mon ami.'],1,'Chez is used for a person’s home or place.'],
+['A1','Which means “I’m 20 years old”?',['Je suis âgé 20.','Je fais 20 années.','J’ai 20 ans.'],2,'French uses avoir for age.'],
+['A1','Which says “I’m cold”?',['J’ai froid.','Je suis froid.','Je fais froid.'],0,'Avoir froid describes the feeling of being cold.'],
+['A1','Which means “I’m going to Paris”?',['Je vais en Paris.','Je vais à Paris.','Je vais Paris.'],1,'À is used with most cities.'],
+['A1','Which means “a nice day”?',['Un beau journée.','Une beau journée.','Une belle journée.'],2,'Journée is feminine, so belle agrees with it.'],
+['A2','Which means “I need help”?',['J’ai besoin d’aide.','Je suis besoin aide.','J’ai besoin aide.'],0,'Avoir besoin de is the full expression; de elides before aide.'],
+['A2','Which means “I’m waiting for the bus”?',['J’attends pour le bus.','J’attends le bus.','Je regarde pour le bus.'],1,'Attendre takes a direct object in this context.']
 ]);
