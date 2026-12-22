@@ -13,6 +13,235 @@ const immersionStories=[
 {place:'Meeting a friend',speaker:'Friend',line:'Ça te dit d’aller te balader ?',translation:'Fancy going for a walk?',goal:'Agree enthusiastically.',options:['Carrément ! On va où ?','Je ne suis pas un billet.','Le train est en retard.'],answer:0,why:'« Carrément » expresses strong informal agreement.',reply:'On peut longer la côte, c’est super beau.',replyEn:'We can walk along the coast, it’s really beautiful.'},
 {place:'After the walk',speaker:'Friend',line:'Alors, t’en penses quoi ?',translation:'So, what do you think?',goal:'Say that you really liked it and would like to come back.',options:['Je suis la plage.','J’ai adoré ! J’aimerais bien revenir.','Un café à emporter, s’il vous plaît.'],answer:1,why:'« J’ai adoré » is a natural way to express enthusiasm about an experience.',reply:'Trop bien ! On reviendra quand tu veux.',replyEn:'That’s great! We’ll come back whenever you want.'}
 ]}];
+// Branching everyday conversations. Valid replies lead to another scene;
+// unsuitable replies explain the mismatch and allow the learner to try again.
+const imNode=(speaker,line,translation,goal,choices)=>({speaker,line,translation,goal,choices});
+const imYes=(fr,en,note,next)=>({fr,en,note,next});
+const imNo=(fr,en,note)=>({fr,en,note,next:null});
+const branchingImmersion=[
+{id:'bakery',title:'At the bakery',place:'Boulangerie',level:'A1',desc:'Order breakfast, ask about a product and pay politely.',nodes:{
+start:imNode('Baker','Bonjour ! Qu’est-ce que je vous sers ?','Hello! What can I get you?','Choose something to order.',[
+imYes('Bonjour, une tradition, s’il vous plaît.','Hello, a traditional baguette, please.','In a bakery, une tradition is shorthand for une baguette de tradition.','bread'),
+imYes('Bonjour, deux croissants, s’il vous plaît.','Hello, two croissants, please.','State the quantity and product, followed by s’il vous plaît.','pastry'),
+imNo('Bonjour, je suis deux croissants.','Hello, I am two croissants.','Use je voudrais, je vais prendre, or simply the product name to order.')]),
+bread:imNode('Baker','Bien sûr. Je vous la coupe ?','Of course. Shall I slice it for you?','Say whether you want your baguette sliced.',[
+imYes('Non merci, c’est très bien comme ça.','No thanks, it’s fine as it is.','A polite refusal.','extra'),
+imYes('Oui, je veux bien, merci.','Yes, please, thank you.','Je veux bien is a friendly way to accept an offer.','extra'),
+imNo('Oui, je vous coupe.','Yes, I’ll cut you.','The baker is offering to slice the bread for you, not asking you to do it.')]),
+pastry:imNode('Baker','Très bien. Avec ceci ?','Very good. Anything else?','Say whether you want anything else.',[
+imYes('Je vais prendre un pain au chocolat aussi.','I’ll have a pain au chocolat too.','Aussi adds another item naturally.','extra'),
+imNo('C’est à quelle heure ?','What time is it?','Avec ceci asks if you want to add something to your order.'),
+imYes('Non, c’est tout, merci.','No, that’s all, thanks.','C’est tout is useful when your order is complete.','pay')]),
+extra:imNode('Baker','Autre chose ?','Anything else?','Finish the order or add another item.',[
+imNo('Je ne suis pas autre chose.','I am not anything else.','Respond to the offer, rather than describing yourself.'),
+imYes('Non merci, ce sera tout.','No thanks, that’ll be all.','A natural way to finish ordering.','pay'),
+imYes('Un petit sachet, si possible.','A small bag, if possible.','Si possible makes a small request politely.','pay')]),
+pay:imNode('Baker','Voilà pour vous. Vous réglez comment ?','Here you go. How are you paying?','Choose a payment method.',[
+imYes('Par carte, s’il vous plaît.','By card, please.','Par carte is the usual wording.','finish'),
+imNo('Je règle la porte.','I adjust the door.','Régler here means to pay, not adjust.'),
+imYes('En espèces, merci.','In cash, thanks.','En espèces means in cash.','finish')]),
+finish:imNode('Baker','Merci, bonne journée !','Thank you, have a good day!','Say goodbye politely.',[
+imNo('Merci, bonne nuit !','Thanks, good night!','Bonne nuit is normally used at bedtime, not as a daytime goodbye.'),
+imYes('Merci, à vous aussi !','Thanks, you too!','À vous aussi returns the wish politely.','done'),
+imYes('Merci, au revoir !','Thanks, goodbye!','A simple, friendly departure.','done')])}},
+{id:'introductions',title:'Meeting someone new',place:'Language meetup',level:'A1–A2',desc:'Introduce yourself and find a shared topic of conversation.',nodes:{
+start:imNode('Camille','Salut ! Moi, c’est Camille. Et toi ?','Hi! I’m Camille. And you?','Introduce yourself naturally.',[
+imNo('Je suis de la France, merci.','I am from the France, thanks.','Camille is asking for your name; use moi, c’est or je m’appelle.'),
+imYes('Salut ! Moi, c’est Alex.','Hi! I’m Alex.','Moi, c’est… is relaxed and common.','origin'),
+imYes('Enchanté ! Je m’appelle Alex.','Nice to meet you! My name is Alex.','Je m’appelle gives your name clearly; enchanté(e) is a greeting.','origin')]),
+origin:imNode('Camille','Tu viens d’où, Alex ?','Where are you from, Alex?','Say where you are from, using an example identity.',[
+imYes('Je viens d’Angleterre.','I’m from England.','D’ is used before the vowel in Angleterre.','language'),
+imNo('Je viens à mercredi.','I come on Wednesday.','D’où asks about a place of origin, not time.'),
+imYes('Je suis originaire du Canada.','I’m originally from Canada.','Originaire de means originally from; de + le becomes du.','language')]),
+language:imNode('Camille','Et ça fait longtemps que tu apprends le français ?','And have you been learning French for a long time?','Describe how long you have been learning.',[
+imYes('Je débute, j’apprends depuis quelques semaines.','I’m a beginner; I’ve been learning for a few weeks.','Depuis with the present describes an activity that continues now.','beginner'),
+imYes('Ça fait un an que j’apprends.','I’ve been learning for a year.','Ça fait… que is a natural duration construction.','experienced'),
+imNo('J’apprends il y a un an.','I learn a year ago.','Use depuis or ça fait… que for an ongoing activity.')]),
+beginner:imNode('Camille','Ah, super ! Tu veux qu’on parle un peu plus lentement ?','Oh, great! Do you want us to speak a little more slowly?','Accept or decline the offer.',[
+imYes('Oui, je veux bien, merci !','Yes, please, thanks!','Je veux bien accepts an offer without sounding demanding.','hobby'),
+imYes('Ça va, mais je te dirai si je ne comprends pas.','I’m okay, but I’ll tell you if I don’t understand.','Here ça va means you can manage.','hobby'),
+imNo('Oui, je te ne comprends pas.','Yes, I you not understand.','The natural negative order is je ne te comprends pas.')]),
+experienced:imNode('Camille','Ah oui ! Tu arrives à suivre une conversation ?','Oh, right! Can you follow a conversation?','Describe your comprehension.',[
+imNo('Je suis en train de discuter avec quelqu’un.','I’m talking with someone right now.','This says what you are doing now, not whether you generally understand conversations.'),
+imYes('La plupart du temps, oui.','Most of the time, yes.','La plupart du temps expresses frequency.','hobby'),
+imYes('Ça dépend, quand les gens parlent vite, c’est plus dur.','It depends; when people speak fast, it’s harder.','Ça dépend introduces a qualification.','hobby')]),
+hobby:imNode('Camille','Et sinon, tu fais quoi de ton temps libre ?','And otherwise, what do you do in your free time?','Share a hobby and return the question.',[
+imYes('J’aime bien dessiner. Et toi ?','I like drawing. How about you?','Et toi ? keeps a conversation going.','done'),
+imNo('Je fais mon libre temps demain.','I do my free time tomorrow.','Use j’aime, je fais or je joue with an activity.'),
+imYes('Je fais un peu de sport et je lis beaucoup. Et toi ?','I do a bit of sport and read a lot. How about you?','A natural answer that invites Camille to reply.','done')])}},
+{id:'directions',title:'Lost in the city',place:'City centre',level:'A1–A2',desc:'Ask for directions and decide whether to walk or take the bus.',nodes:{
+start:imNode('Passer-by','Bonjour, vous avez besoin d’aide ?','Hello, do you need some help?','Ask how to get to the library.',[
+imYes('Oui, excusez-moi, où se trouve la bibliothèque ?','Yes, excuse me, where is the library?','Où se trouve… ? is a polite way to ask for a location.','route'),
+imNo('La bibliothèque trouve où moi ?','The library finds where me?','Use où est… or où se trouve… to ask where somewhere is.'),
+imYes('Oui, comment je peux aller à la bibliothèque ?','Yes, how can I get to the library?','Comment je peux aller à… asks for directions naturally.','route')]),
+route:imNode('Passer-by','Elle est à quinze minutes à pied. Il y a aussi un bus.','It’s a fifteen-minute walk. There’s also a bus.','Choose how you want to get there.',[
+imYes('Je préfère y aller à pied.','I’d rather walk there.','Y replaces the destination already mentioned.','walk'),
+imYes('Je vais plutôt prendre le bus.','I think I’ll take the bus instead.','Plutôt introduces a preference between options.','bus'),
+imNo('Je prends la bibliothèque.','I’ll take the library.','Take the bus, or choose to walk to the library.')]),
+walk:imNode('Passer-by','Continuez tout droit, puis tournez à gauche au feu.','Go straight on, then turn left at the traffic lights.','Clarify the directions.',[
+imNo('Je tourne à hier ?','Do I turn yesterday?','Ask about a direction or landmark.'),
+imYes('À gauche, au feu rouge, c’est bien ça ?','Left at the traffic lights, is that right?','C’est bien ça ? checks that you understood.','landmark'),
+imYes('D’accord, et après le feu, je continue longtemps ?','Okay, and after the lights, do I keep going for long?','Use après to ask about the next part of the route.','landmark')]),
+bus:imNode('Passer-by','Prenez le bus 4, juste en face.','Take bus 4, just across the street.','Ask where to get off.',[
+imYes('Je dois descendre à quel arrêt ?','Which stop should I get off at?','Descendre à un arrêt means getting off at a stop.','stop'),
+imNo('Je dois monter dans la bibliothèque ?','Do I need to get on inside the library?','Ask about the bus stop, not the library building.'),
+imYes('Vous savez où il faut descendre ?','Do you know where to get off?','Il faut + infinitive expresses what is needed.','stop')]),
+landmark:imNode('Passer-by','Vous verrez la bibliothèque juste après la pharmacie.','You’ll see the library just after the pharmacy.','Check where the building is.',[
+imYes('Donc, c’est après la pharmacie. Merci beaucoup !','So it’s after the pharmacy. Thank you very much!','Donc introduces your conclusion.','finish'),
+imNo('Donc, elle est avant la pharmacie.','So it’s before the pharmacy.','Après means after, not before.'),
+imYes('Ah, je vois. Merci pour votre aide !','Ah, I see. Thanks for your help!','Je vois can mean I understand.','finish')]),
+stop:imNode('Passer-by','Descendez à l’arrêt Mairie. La bibliothèque est à côté.','Get off at the Town Hall stop. The library is next to it.','Confirm that you understood.',[
+imNo('C’est à côté de la mer ?','Is it next to the sea?','Mairie means town hall, not sea.'),
+imYes('À l’arrêt Mairie, d’accord. Merci !','At the Town Hall stop, okay. Thanks!','Repeating the key detail helps confirm the information.','finish'),
+imYes('Parfait, merci beaucoup pour votre aide !','Perfect, thanks so much for your help!','Pour votre aide is a polite acknowledgment.','finish')]),
+finish:imNode('Passer-by','Je vous en prie, bonne journée !','You’re welcome, have a good day!','End the conversation.',[
+imYes('Bonne journée à vous aussi !','Have a good day too!','Return the wish using vous in a polite conversation.','done'),
+imNo('Merci, à gauche à vous aussi.','Thanks, left to you too.','Use a greeting or farewell here.'),
+imYes('Merci, au revoir !','Thank you, goodbye!','Simple and polite.','done')])}},
+{id:'groceries',title:'Shopping at the market',place:'Outdoor market',level:'A2',desc:'Choose produce, ask about prices and specify quantities.',nodes:{
+start:imNode('Vendor','Bonjour ! Je vous mets quoi aujourd’hui ?','Hello! What can I get you today?','Choose fruit or vegetables.',[
+imYes('Je voudrais des pommes, s’il vous plaît.','I’d like some apples, please.','Des is the plural indefinite article.','apples'),
+imNo('Je voudrais une pomme des.','I’d like an apple some.','Use une pomme for one apple or des pommes for several.'),
+imYes('Il me faudrait des tomates.','I’d need some tomatoes.','Il me faudrait is a polite, slightly indirect request.','tomatoes')]),
+apples:imNode('Vendor','On a des pommes plutôt sucrées et d’autres plus acidulées.','We have some rather sweet apples and others that are more tangy.','Choose the kind you prefer.',[
+imYes('Je préfère les plus sucrées.','I prefer the sweeter ones.','Les plus sucrées refers back to the apples.','quantity'),
+imYes('Les acidulées, ce sera parfait.','The tangy ones will be perfect.','The adjective can stand for the noun with les.','quantity'),
+imNo('Je voudrais les plus salées.','I’d like the saltiest ones.','The vendor offered sweet or tangy apples, not salty ones.')]),
+tomatoes:imNode('Vendor','Vous les voulez pour une salade ou pour cuisiner ?','Do you want them for a salad or for cooking?','Explain how you will use them.',[
+imNo('Je cuisine à la salade.','I cook at the salad.','Use pour une salade or pour cuisiner to state the purpose.'),
+imYes('C’est pour faire une salade.','They’re for making a salad.','C’est pour + infinitive expresses the purpose.','quantity'),
+imYes('C’est pour faire une sauce.','They’re for making a sauce.','Pour faire une sauce explains what you plan to cook.','quantity')]),
+quantity:imNode('Vendor','Très bien. Je vous en mets combien ?','Very good. How much shall I give you?','Specify a quantity.',[
+imYes('Un demi-kilo, ça ira.','Half a kilo will do.','Ça ira can mean that amount is enough.','price'),
+imYes('Un kilo, s’il vous plaît.','One kilo, please.','A quantity can be used without repeating de pommes or de tomates.','price'),
+imNo('Combien de bonjour ?','How many hellos?','The vendor is asking for the quantity of produce.')]),
+price:imNode('Vendor','Voilà, c’est 4 euros 50.','Here you go, that’s €4.50.','Check the price or pay.',[
+imNo('Quatre heures cinquante ?','Four fifty in time?','Euros and centimes refer to money, not time.'),
+imYes('D’accord, je peux payer par carte ?','Okay, can I pay by card?','Payer par carte is a common payment question.','finish'),
+imYes('Voilà, je vous donne cinq euros.','Here, I’m giving you five euros.','State the amount you hand over.','finish')]),
+finish:imNode('Vendor','Merci beaucoup, à la prochaine !','Thanks a lot, see you next time!','Say goodbye.',[
+imYes('Merci, bonne journée !','Thanks, have a good day!','A friendly and polite farewell.','done'),
+imNo('À la première, merci !','See you the first time, thanks!','À la prochaine means until next time.'),
+imYes('À la prochaine !','See you next time!','You can return the phrase naturally.','done')])}},
+{id:'friends',title:'Making weekend plans',place:'With friends',level:'A2–B1',desc:'Follow a relaxed chat, make plans and negotiate the time.',nodes:{
+start:imNode('Friend','Ça te dit de faire un truc samedi ?','Fancy doing something on Saturday?','React to the invitation.',[
+imYes('Carrément ! T’avais quelque chose en tête ?','Absolutely! Did you have something in mind?','Carrément is enthusiastic; t’avais is conversational for tu avais.','options'),
+imNo('Je dis samedi à toi.','I say Saturday to you.','Ça te dit ? is an invitation, not a request to repeat words.'),
+imYes('Pourquoi pas ! Tu pensais à quoi ?','Sure, why not! What were you thinking of?','Pourquoi pas shows openness to the idea.','options')]),
+options:imNode('Friend','On pourrait se faire un ciné ou aller se balader.','We could go to the movies or go for a walk.','Choose the activity you prefer.',[
+imYes('Un ciné, ça me tente bien.','A movie sounds good to me.','Ça me tente means it appeals to you.','cinema'),
+imYes('Plutôt une balade, s’il fait beau.','A walk instead, if the weather is good.','Si + present introduces a condition here.','walk'),
+imNo('Je me balade un cinéma.','I walk a cinema.','Use se faire un ciné or aller se balader, not both in one construction.')]),
+cinema:imNode('Friend','Ça marche ! Tu veux voir une comédie ou un film d’aventure ?','Sounds good! Do you want to see a comedy or an adventure film?','Choose a film genre.',[
+imYes('Une comédie, ça me ferait du bien.','A comedy would be nice.','Ça me ferait du bien means it would do you good.','time'),
+imNo('Je veux regarder à une comédie.','I want to watch at a comedy.','Regarder takes a direct object: regarder une comédie.'),
+imYes('Je suis plutôt partant pour un film d’aventure.','I’m more up for an adventure film.','Être partant pour is familiar and expresses willingness.','time')]),
+walk:imNode('Friend','On peut aller au parc, ou longer la rivière.','We can go to the park or walk along the river.','Pick a location.',[
+imNo('On est le parc.','We are the park.','Use aller au parc for going to the park.'),
+imYes('Le long de la rivière, c’est sympa.','Along the river sounds nice.','Le long de indicates following the length of something.','time'),
+imYes('Le parc, ça me va très bien.','The park works perfectly for me.','Ça me va expresses agreement.','time')]),
+time:imNode('Friend','On se retrouve vers quinze heures ?','Shall we meet around three?','Accept or suggest an alternative.',[
+imYes('Nickel, quinze heures, ça me va.','Perfect, three works for me.','Nickel is an informal way to say perfect.','confirm'),
+imYes('Je peux plutôt vers seize heures, ça t’arrange ?','I can do around four instead; does that work for you?','Ça t’arrange ? checks convenience for the other person.','later'),
+imNo('Non, je suis quinze heures.','No, I am three o’clock.','Use je peux à… or propose an alternative time.')]),
+confirm:imNode('Friend','Super, je t’envoie le lieu tout à l’heure.','Great, I’ll send you the location in a little while.','Confirm the plan.',[
+imYes('Ça roule, à samedi !','Sounds good, see you Saturday!','Ça roule is a friendly way to confirm a plan.','done'),
+imNo('À hier !','See you yesterday!','À samedi refers to the upcoming Saturday.'),
+imYes('Parfait, on se tient au jus.','Perfect, we’ll keep each other posted.','Se tenir au jus is very informal for keeping each other updated.','done')]),
+later:imNode('Friend','Ouais, pas de souci, seize heures alors !','Yeah, no problem, four then!','Confirm the new time.',[
+imYes('Top, merci ! À samedi !','Great, thanks! See you Saturday!','Top conveys positive agreement in casual speech.','done'),
+imNo('On se retrouve à quinze, donc.','We’ll meet at three, then.','The new time is seize heures, four o’clock.'),
+imYes('Impeccable, je te confirme le lieu après.','Perfect, I’ll confirm the location with you later.','Impeccable can mean that everything is settled.','done')])}},
+{id:'restaurant',title:'Eating at a restaurant',place:'Restaurant',level:'A2',desc:'Ask about the menu, order a meal and handle the bill.',nodes:{
+start:imNode('Server','Bonjour ! Vous avez choisi ou vous voulez encore un peu de temps ?','Hello! Have you decided or would you like a little more time?','Choose a meal or ask about the menu.',[
+imYes('Je vais prendre le plat du jour.','I’ll have the dish of the day.','Je vais prendre is very common for ordering.','dish'),
+imNo('Je prends le temps du jour.','I’ll take the time of the day.','Plat du jour means daily special; un peu de temps means some time.'),
+imYes('Vous me conseillez quoi, comme plat ?','What dish would you recommend?','Comme plat narrows the question to main dishes.','recommend')]),
+dish:imNode('Server','Très bien. Vous le préférez avec des frites ou une salade ?','Very good. Would you prefer it with fries or a salad?','Choose the side dish.',[
+imYes('Avec une salade, s’il vous plaît.','With a salad, please.','Avec + noun specifies the accompaniment.','drink'),
+imYes('Des frites, merci.','Fries, thanks.','Answering with the item alone is natural in this context.','drink'),
+imNo('Sans ou une salade.','Without or a salad.','Choose avec une salade or avec des frites.')]),
+recommend:imNode('Server','Le gratin de légumes est très bon aujourd’hui.','The vegetable gratin is very good today.','Respond to the recommendation.',[
+imNo('Le gratin est demain.','The gratin is tomorrow.','The server says it is available today.'),
+imYes('Alors je vais prendre ça, merci.','Then I’ll have that, thanks.','Ça refers to the dish just recommended.','drink'),
+imYes('Il y a du fromage dedans ?','Is there cheese in it?','Dedans means inside or in it.','ingredient')]),
+ingredient:imNode('Server','Oui, il y a un peu de fromage dessus.','Yes, there’s a little cheese on top.','Acknowledge the answer and choose.',[
+imYes('D’accord, ça me convient.','Okay, that suits me.','Ça me convient expresses that the option works for you.','drink'),
+imNo('Je suis le fromage.','I am the cheese.','Ask for or accept a dish, rather than describing yourself.'),
+imYes('Je préfère le plat du jour, alors.','I’d prefer the daily special, then.','Alors introduces the choice made after receiving information.','dish')]),
+drink:imNode('Server','Et comme boisson, je vous apporte quelque chose ?','And to drink, can I bring you something?','Order a non-alcoholic drink.',[
+imYes('Une carafe d’eau, s’il vous plaît.','A jug of water, please.','Une carafe d’eau is a common restaurant request.','after'),
+imNo('Une addition d’eau, merci.','A bill of water, thanks.','L’addition is the bill; ask for une carafe or un verre d’eau.'),
+imYes('Un jus de pomme, merci.','An apple juice, thanks.','Un jus de + fruit gives the drink name.','after')]),
+after:imNode('Server','Alors, tout s’est bien passé ?','So, was everything all right?','Give feedback and ask for the bill.',[
+imYes('Oui, c’était très bon. L’addition, s’il vous plaît.','Yes, it was very good. The bill, please.','L’addition is the standard term for the restaurant bill.','done'),
+imNo('Oui, donnez-moi la soustraction.','Yes, give me the subtraction.','The bill is l’addition, not the mathematical opposite.'),
+imYes('Très bien, merci. On peut régler ?','Very well, thanks. Can we pay?','Régler is another common verb for settling the bill.','done')])}},
+{id:'station',title:'A change at the station',place:'Railway station',level:'B1',desc:'Understand an announcement, ask for clarification and adapt to a change.',nodes:{
+start:imNode('Station announcement','En raison d’un incident technique, le train à destination de Rennes aura environ vingt minutes de retard.','Due to a technical issue, the train to Rennes will be about twenty minutes late.','Ask the station agent about the delay or check the platform.',[
+imYes('Excusez-moi, le retard est bien de vingt minutes ?','Excuse me, it’s a twenty-minute delay, right?','Bien confirms information you think you understood.','delay'),
+imNo('Le train est en avance de vingt minutes, donc ?','So the train is twenty minutes early?','De retard means late, not early.'),
+imYes('Est-ce que le quai de départ a changé ?','Has the departure platform changed?','Quai means platform in a station.','platform')]),
+delay:imNode('Station agent','Pour le moment, oui, mais l’horaire risque encore de bouger.','For now, yes, but the time may still change.','Ask where to find updated information.',[
+imNo('D’accord, le nouvel horaire est donc définitif.','Okay, so the new time is final.','Risque encore de bouger means it may change again, so it is not final.'),
+imYes('Où est-ce que je peux suivre les mises à jour ?','Where can I follow the updates?','Suivre les mises à jour means keeping track of changes.','screens'),
+imYes('Les informations seront affichées sur les écrans ?','Will the information be displayed on the screens?','Affiché means displayed or posted.','screens')]),
+platform:imNode('Station agent','Oui, le départ est désormais prévu voie B, au lieu de la voie A.','Yes, departure is now scheduled on platform B instead of platform A.','Confirm the new platform.',[
+imYes('Voie B, c’est bien ça ?','Platform B, is that right?','Repeat the new information to confirm it.','screens'),
+imYes('D’accord, merci. La voie B est indiquée sur les panneaux ?','Okay, thanks. Is platform B signposted?','Indiqué sur les panneaux means indicated on the signs.','screens'),
+imNo('Donc je reste sur la voie A.','So I stay on platform A.','Au lieu de means instead of; B replaces A.')]),
+screens:imNode('Station agent','Les écrans seront actualisés. Vous avez une correspondance à Rennes ?','The screens will be updated. Do you have a connection in Rennes?','Explain your travel situation.',[
+imYes('Oui, et j’ai peur de la rater avec ce retard.','Yes, and I’m worried I’ll miss it because of this delay.','Rater une correspondance means missing a connection.','connection'),
+imNo('Oui, le train arrive directement à Rennes, sans changement.','Yes, the train goes straight to Rennes without a change.','A connection means taking another train afterwards; direct arrival alone is not a connection.'),
+imYes('Non, Rennes est ma destination finale.','No, Rennes is my final destination.','Destination finale clearly says there is no connection.','wait')]),
+connection:imNode('Station agent','Dans ce cas, adressez-vous au personnel de bord à votre arrivée.','In that case, speak to the onboard staff when you arrive.','Confirm what to do.',[
+imYes('D’accord, je demanderai au personnel de bord.','Okay, I’ll ask the onboard staff.','Demander à quelqu’un is to ask someone.','done'),
+imNo('Je vais demander à un autre voyageur de modifier mon billet.','I’ll ask another passenger to change my ticket.','The advice is to ask the train staff, not another passenger.'),
+imYes('Merci, je vais me renseigner auprès d’eux.','Thanks, I’ll ask them for information.','Se renseigner auprès de means obtain information from someone.','done')]),
+wait:imNode('Station agent','Très bien. Je vous conseille de surveiller les écrans en attendant.','Very good. I recommend keeping an eye on the screens while you wait.','Acknowledge the instructions.',[
+imNo('Je vais attendre sans regarder, alors.','I’ll wait without looking, then.','Surveiller means keeping an eye on something.'),
+imYes('C’est noté, merci pour votre aide.','Got it, thanks for your help.','C’est noté is a natural acknowledgment.','done'),
+imYes('D’accord, je reste attentif aux annonces.','Okay, I’ll pay attention to the announcements.','Rester attentif à means stay alert to something.','done')])}},
+{id:'help',title:'Looking for a lost item',place:'Library reception',level:'B1',desc:'Describe a missing item, clarify where you last saw it and arrange to collect it.',nodes:{
+start:imNode('Receptionist','Bonjour, qu’est-ce que je peux faire pour vous ?','Hello, what can I do for you?','Explain what you have misplaced.',[
+imYes('Bonjour, je crois que j’ai oublié mon sac ici.','Hello, I think I left my bag here.','Oublier quelque chose quelque part means leaving something behind.','bag'),
+imNo('Bonjour, je voudrais réserver une salle de lecture.','Hello, I’d like to reserve a reading room.','This would be appropriate for a booking, but your goal is to find a missing object.'),
+imYes('J’ai perdu mon parapluie, vous l’auriez retrouvé ?','I lost my umbrella; might you have found it?','The conditional makes the question tentative and polite.','umbrella')]),
+bag:imNode('Receptionist','Vous pourriez me le décrire ?','Could you describe it to me?','Describe the bag with useful details.',[
+imYes('C’est un sac à dos noir, assez petit, avec une poche devant.','It’s a fairly small black backpack with a pocket at the front.','Color, size and distinguishing details help identify an item.','last'),
+imNo('Je l’avais acheté il y a deux ans.','I bought it two years ago.','The question calls for identifying details rather than the date of purchase.'),
+imYes('Il est bleu, avec une petite étiquette sur le côté.','It’s blue, with a little label on the side.','Sur le côté specifies the position of a detail.','last')]),
+umbrella:imNode('Receptionist','Vous vous souvenez de sa couleur ?','Do you remember its color?','Describe the umbrella.',[
+imNo('Je l’avais sur moi en arrivant.','I had it with me when I arrived.','That describes when you had it; the receptionist asks for its color.'),
+imYes('Oui, il est vert foncé.','Yes, it’s dark green.','Foncé indicates a dark shade.','last'),
+imYes('Il est noir avec des rayures blanches.','It’s black with white stripes.','Des rayures means stripes.','last')]),
+last:imNode('Receptionist','Vous avez une idée de l’endroit où vous l’avez laissé ?','Do you have any idea where you left it?','Say where you last had the item.',[
+imYes('Je pense que je l’ai laissé près de la fenêtre.','I think I left it near the window.','Je pense que softens a statement you are uncertain about.','check'),
+imYes('La dernière fois que je l’ai vu, j’étais au premier étage.','The last time I saw it, I was on the first floor.','La dernière fois que introduces the last occurrence.','check'),
+imNo('Je l’ai acheté dans un magasin près de chez moi.','I bought it in a shop near my home.','The receptionist needs to know where you last left the object, not where you bought it.')]),
+check:imNode('Receptionist','Je vais vérifier aux objets trouvés. Vous pouvez patienter deux minutes ?','I’ll check lost and found. Can you wait two minutes?','Respond politely to the request.',[
+imYes('Bien sûr, prenez votre temps.','Of course, take your time.','Prenez votre temps gives the other person room to act.','found'),
+imNo('D’accord, je rentre chez moi tout de suite.','Okay, I’m going home right away.','The receptionist asks you to stay for two minutes while they check.'),
+imYes('Oui, pas de problème, je reste ici.','Yes, no problem, I’ll stay here.','Pas de problème indicates cooperation.','found')]),
+found:imNode('Receptionist','Bonne nouvelle : on a retrouvé un objet qui correspond à votre description.','Good news: we found an item that matches your description.','Thank the person and ask how to collect it.',[
+imYes('Ah, super ! Je peux venir le récupérer maintenant ?','Oh, great! Can I come collect it now?','Récupérer means to collect or get something back.','done'),
+imNo('Tant pis, je vais en acheter un autre.','Never mind, I’ll buy another one.','The item may have been found, so ask how to collect it rather than giving up immediately.'),
+imYes('Merci beaucoup ! Où est-ce que je peux le récupérer ?','Thanks so much! Where can I collect it?','Où est-ce que introduces a natural location question.','done')])}}
+];
+
+const immersionEndings={
+  bakery:['Baker','Au revoir, à bientôt !','Goodbye, see you soon!'],
+  introductions:['Camille','Moi, j’aime surtout les balades et la photo. C’était sympa de discuter !','I mostly like walks and photography. It was nice chatting!'],
+  directions:['Passer-by','Avec plaisir, bonne route !','My pleasure, have a good trip!'],
+  groceries:['Vendor','Merci, au revoir !','Thank you, goodbye!'],
+  friends:['Friend','Parfait, à samedi alors !','Perfect, see you Saturday then!'],
+  restaurant:['Server','Bien sûr, je vous apporte ça.','Of course, I’ll bring that over.'],
+  station:['Station agent','Je vous en prie, bon voyage !','You’re welcome, have a good journey!'],
+  help:['Receptionist','Oui, suivez-moi, on va vérifier ensemble que c’est bien le vôtre.','Yes, follow me; we’ll check together that it’s yours.']
+};
+immersionStories[0].level='A1–A2';
+immersionStories[1].level='A2';
+immersionStories.push(...branchingImmersion);
 const practiceSets=[
 {id:'natural',title:'Natural or not?',desc:'Choose the phrasing that fits everyday French.',symbol:'≈',items:[
 {difficulty:'A2',q:'You’re ordering at a bakery. Which sounds more natural and polite?',options:['Je désire acquérir une baguette.','Je vais prendre une baguette, s’il vous plaît.','Je suis une baguette.'],answer:1,why:'Je vais prendre is a common everyday ordering phrase.'},
@@ -450,7 +679,7 @@ const levelItems=[
 let xp=null,xpStep=0,xpChoice=-1,xpChecked=false,xpScore=0,xpOrder=[],xpTranscript=false,cultureIndex=0,cultureChoice=-1,cultureChecked=false;
 let dailyIdiom=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000)%idioms.length;
 function growthCard(title,desc,icon,action,detail=''){return '<button class="growthcard" onclick="'+action+'"><span class="growthicon" aria-hidden="true">'+icon+'</span><div><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+(detail?'<span class="growthdetail">'+esc(detail)+'</span>':'')+'</div></button>'}
-function learningExtras(){return '<div class="sectionhead"><h2>More ways to learn</h2></div><div class="growthgrid">'+growthCard('Immersion','Live a real conversation, one step at a time.','⌖',"openGrowth('immersion')",'2 scenarios')+growthCard('Practice lab','Mix up the way you practise French.','≈',"openGrowth('practice')",'6 exercise types')+growthCard('Common mistakes','Understand what often trips up English speakers.','✓',"openGrowth('mistakes')")+growthCard('French culture','Learn the small things that matter in everyday life.','◈',"openGrowth('culture')")+'</div>'}
+function learningExtras(){return '<div class="sectionhead"><h2>More ways to learn</h2></div><div class="growthgrid">'+growthCard('Immersion','Live a real conversation, one step at a time.','⌖',"openGrowth('immersion')",immersionStories.length+' scenarios')+growthCard('Practice lab','Mix up the way you practise French.','≈',"openGrowth('practice')",'6 exercise types')+growthCard('Common mistakes','Understand what often trips up English speakers.','✓',"openGrowth('mistakes')")+growthCard('French culture','Learn the small things that matter in everyday life.','◈',"openGrowth('culture')")+'</div>'}
 function homeGrowth(){let s=idioms[dailyIdiom];return '<div class="sectionhead"><h2>Expression of the day</h2></div><section class="daily"><div><div class="eyebrow">French idiom</div><h3>'+esc(s.word)+'</h3><p>'+esc(s.meaning)+'</p></div><button class="secondary" onclick="openGrowth(\'idiom\')">Discover expression</button></section>'}
 function levelCallout(){return st.levelResult?'<div class="levelcallout"><div><strong>Suggested starting point: '+esc(courses.find(c=>c.id===st.levelResult.course)?.name||'Survival French')+'</strong><p class="muted">Based on your optional check-in · change paths anytime.</p></div><button class="secondary" onclick="startLevel()">Retake</button></div>':'<div class="levelcallout"><div><strong>Not sure where to start?</strong><p class="muted">Try a short, optional level check to find your starting path.</p></div><button class="secondary" onclick="startLevel()">Find my level</button></div>'}
 let idiomIdx=dailyIdiom;
@@ -470,7 +699,7 @@ function openIdiom(i){
   page='idiom';current='idiom';xp=null;render();window.scrollTo(0,0);
 }
 function openGrowth(kind){if(kind==='idiom'){openIdiom(dailyIdiom);return}page='growth';current=kind;xp=null;render();window.scrollTo(0,0)}
-function growthView(){let kind=current;if(kind==='immersion')return '<button class="back" onclick="nav(\'learn\')">‹ Learn</button><h1 class="heading">Immersion</h1><p class="sub">A little story, a real situation. Choose what you would say.</p><div class="growthgrid">'+immersionStories.map((s,i)=>growthCard(s.title,s.desc,'⌖','startImmersion('+i+')',s.place+' · '+s.steps.length+' conversations'+(st.immersionDone.includes(s.id)?' · Completed':''))).join('')+'</div>';
+function growthView(){let kind=current;if(kind==='immersion')return '<button class="back" onclick="nav(\'learn\')">‹ Learn</button><h1 class="heading">Immersion</h1><p class="sub">Choose a real-life situation. Follow the conversation and see where your replies take you.</p><div class="growthgrid">'+immersionStories.map((s,i)=>growthCard(s.title,s.desc,'⌖','startImmersion('+i+')',s.place+' · '+s.level+(st.immersionDone.includes(s.id)?' · Completed':''))).join('')+'</div>';
 if(kind==='practice')return '<button class="back" onclick="nav(\'learn\')">‹ Learn</button><h1 class="heading">Practice lab</h1><p class="sub">Explore different ways to express yourself. Each question has an estimated CEFR level, not a grade. No timer or lives.</p><div class="growthgrid">'+practiceSets.map((s,i)=>growthCard(s.title,s.desc,s.symbol,'startLab('+i+')')).join('')+'</div>';
 if(kind==='mistakes')return '<button class="back" onclick="nav(\'learn\')">‹ Learn</button><h1 class="heading">Common mistakes</h1><p class="sub">Understanding a pattern matters more than avoiding every mistake.</p><div class="mistakegrid">'+commonMistakes.map((m,i)=>'<div class="panel mistakecard"><div class="eyebrow">'+(i===4||i===6?'Context matters':'Common English-influenced mistake')+'</div><p class="'+(i===4||i===6?'muted':'mistakewrong')+'">'+esc(m[0])+'</p><p class="mistakeright">'+esc(m[1])+'</p><p class="muted">'+esc(m[2])+'</p></div>').join('')+'</div><div class="actionrow"><button class="primary" onclick="startLab(5)">Spot the mistake</button></div>';
 if(kind==='culture')return '<button class="back" onclick="nav(\'learn\')">‹ Learn</button><h1 class="heading">French culture</h1><p class="sub">Everyday customs are not universal rules. Get to know the context, and stay curious.</p><div class="growthgrid">'+cultureCards.map((c,i)=>growthCard(c.title,c.subtitle,'◈','openCulture('+i+')',st.cultureDone.includes(i)?'Explored':'Read & practise')).join('')+'</div>';
@@ -482,12 +711,12 @@ function chooseCulture(i){cultureChoice=i;render()}
 function checkCulture(){cultureChecked=true;if(cultureChoice===cultureCards[cultureIndex].answer&&!st.cultureDone.includes(cultureIndex)){st.cultureDone.push(cultureIndex);save()}render()}
 function idiomView(){let d=idioms[idiomIdx],saved=st.vocabPersonal.some(w=>w.id==='idiom-'+idiomIdx);return '<div class="lessonwrap"><button class="back" onclick="nav(\'home\')">‹ Home</button><div class="eyebrow">'+(idiomIdx===dailyIdiom?'Expression of the day':'Expression library')+'</div><h1 class="heading">'+esc(d.word)+'</h1><div class="panel"><h2>'+esc(d.meaning)+'</h2>'+audioButtons(d.word)+'<div class="dialogue"><p lang="fr">'+esc(d.example)+'</p><p class="muted">'+esc(d.translation)+'</p>'+audioButtons(d.example)+'</div><p>'+esc(d.note)+'</p><div class="actionrow"><button class="primary" onclick="saveIdiom()">'+(saved?'✓ Saved to notebook':'Save to notebook')+'</button><button class="secondary" onclick="nav(\'review\')">Expression library</button></div></div></div>'}
 function saveIdiom(){let id='idiom-'+idiomIdx,d=idioms[idiomIdx];if(!st.vocabPersonal.some(w=>w.id===id)){st.vocabPersonal.unshift({id,fr:d.word,en:d.meaning,example:d.example,notes:d.note,group:'My words',personal:true});save()}render()}
-function startImmersion(i){let s=immersionStories[i];xp={kind:'immersion',title:s.title,id:s.id,items:s.steps};startXp()}
+function startImmersion(i){let s=immersionStories[i];if(!s)return;xp={kind:'immersion',title:s.title,id:s.id,items:s.steps,story:s.nodes?s:null};startXp()}
 function startLab(i){let s=practiceSets[i];xp={kind:'practice',title:s.title,id:s.id,items:s.items};startXp()}
 function startLevel(){if(page==='welcome')welcomeFlow=true;xp={kind:'level',id:'level',title:'Find your starting point',items:levelItems};startXp()}
-function startXp(){xpStep=0;xpChoice=-1;xpChecked=false;xpScore=0;xpOrder=[];xpTranscript=false;page='exercise';render();window.scrollTo(0,0)}
+function startXp(){if(xp?.story){startBranchImmersion();return}xpStep=0;xpChoice=-1;xpChecked=false;xpScore=0;xpOrder=[];xpTranscript=false;page='exercise';render();window.scrollTo(0,0)}
 function xpExit(){if(xp?.kind==='level'&&welcomeFlow)showWelcome();else if(xp?.kind==='level')nav('home');else openGrowth(xp?.kind==='immersion'?'immersion':'practice')}
-function xpView(){if(!xp)return '<p>No exercise selected.</p>';let q=xp.items[xpStep],n=xp.items.length,imm=xp.kind==='immersion',level=xp.kind==='level';if(!q){let rec=st.levelResult?.course;return '<div class="lessonwrap"><div class="eyebrow">'+(level?'Level check complete':imm?'Story complete':'Practice complete')+'</div><h1 class="heading">Bien joué.</h1><div class="panel">'+(level?'<p class="muted">This is a short informal check of comprehension, not an official CEFR assessment. It does not measure speaking ability.</p><h2>Suggested path: '+esc(courses.find(c=>c.id===rec)?.name||'Survival French')+'</h2><p>You can start anywhere, including a different course.</p>':'<div class="recapresult">'+xpScore+'<span> / '+n+'</span></div><p>Questions answered correctly on this attempt.</p><p class="muted">There’s no minimum score and no penalty. Revisit this practice whenever you like.</p>')+'</div><div class="actionrow"><button class="secondary" onclick="startXp()">Try again</button><button class="primary" onclick="'+(level?(welcomeFlow?'finishWelcome(\''+rec+'\')':'openCourse(\''+rec+'\')'):'xpExit()')+'">'+(level?'Explore suggested path':'Back to practice')+'</button></div></div>'}
+function xpView(){if(!xp)return '<p>No exercise selected.</p>';if(xp.story)return branchImmersionView();let q=xp.items[xpStep],n=xp.items.length,imm=xp.kind==='immersion',level=xp.kind==='level';if(!q){let rec=st.levelResult?.course;return '<div class="lessonwrap"><div class="eyebrow">'+(level?'Level check complete':imm?'Story complete':'Practice complete')+'</div><h1 class="heading">Bien joué.</h1><div class="panel">'+(level?'<p class="muted">This is a short informal check of comprehension, not an official CEFR assessment. It does not measure speaking ability.</p><h2>Suggested path: '+esc(courses.find(c=>c.id===rec)?.name||'Survival French')+'</h2><p>You can start anywhere, including a different course.</p>':'<div class="recapresult">'+xpScore+'<span> / '+n+'</span></div><p>Questions answered correctly on this attempt.</p><p class="muted">There’s no minimum score and no penalty. Revisit this practice whenever you like.</p>')+'</div><div class="actionrow"><button class="secondary" onclick="startXp()">Try again</button><button class="primary" onclick="'+(level?(welcomeFlow?'finishWelcome(\''+rec+'\')':'openCourse(\''+rec+'\')'):'xpExit()')+'">'+(level?'Explore suggested path':'Back to practice')+'</button></div></div>'}
 let ordered=q.type==='order',selectedOrder=xpOrder.map(i=>q.tokens?.[i]);let opts=q.options||[];return '<div class="lessonwrap"><button class="back" onclick="xpExit()">‹ '+(level?(welcomeFlow?'Back to welcome':'Back home'):'Exit practice')+'</button><div class="lessonhead"><div class="bar"><i style="width:'+((xpStep+(xpChecked?1:0))/n*100)+'%"></i></div><span>Step '+(xpStep+1)+' of '+n+'</span></div><div class="eyebrow">'+esc(imm?q.place:xp.title)+'</div><h1 class="heading" style="font-size:32px">'+esc(imm?q.goal:q.q)+'</h1>'+(xp.kind==='practice'&&q.difficulty?'<span class="pill" style="margin-bottom:14px">Estimated level · '+esc(q.difficulty)+'</span>':'')+(level&&xpStep===0?'<p class="muted">No timer or pass mark. We’ll suggest a course based on these 12 questions.</p>':'')+(imm?'<div class="dialogue"><div class="speaker">'+esc(q.speaker)+'</div><p lang="fr">'+esc(q.line)+'</p><p class="muted">'+esc(q.translation)+'</p>'+audioButtons(q.line)+'</div>':'')+(q.audio?'<div class="panel">'+audioButtons(q.audio)+'<button class="quiet" onclick="xpTranscript=!xpTranscript;render()">'+(xpTranscript?'Hide transcript':'Show transcript')+'</button>'+(xpTranscript?'<p lang="fr">'+esc(q.audio)+'</p>':'')+'<p class="notice">Audio uses your device voice.</p></div>':'')+(ordered?'<div class="panel"><div class="eyebrow">Your sentence</div><div class="sentence-build">'+(xpOrder.length?xpOrder.map((i,j)=>'<button class="wordchip" '+(xpChecked?'disabled':'onclick="removeXpWord('+j+')"')+'>'+esc(q.tokens[i])+'</button>').join(''):'<span class="muted">Tap the words below</span>')+'</div><div class="wordbank">'+q.tokens.map((t,i)=>'<button class="wordchip" '+(xpChecked||xpOrder.includes(i)?'disabled':'onclick="addXpWord('+i+')"')+'>'+esc(t)+'</button>').join('')+'</div><button class="quiet" '+(xpChecked?'disabled':'onclick="xpOrder=[];render()"')+'>Clear sentence</button></div>':opts.map((o,i)=>'<button class="option '+(xpChecked&&i===q.answer?'right':xpChecked&&xpChoice===i?'wrong':xpChoice===i?'chosen':'')+'" '+(xpChecked?'disabled':'onclick="chooseXp('+i+')"')+'>'+esc(o)+'</button>').join(''))+(xpChecked?'<div class="feedback '+(xpCorrect(q)?'':'bad')+'"><strong>'+(xpCorrect(q)?'Exactly!':'Not quite — good practice.')+'</strong><p>'+esc(ordered?q.model:q.why||'A useful pattern to remember.')+'</p>'+(ordered?'<p>'+esc(q.why)+'</p>':'')+(xp.kind==='practice'&&!xpCorrect(q)&&q.difficulty?'<p class="notice">If '+esc(q.difficulty)+' is above your current level, it’s okay to find this difficult.</p>':'')+'</div>'+(imm?'<div class="dialogue immersion-reply"><div class="speaker">'+(xpCorrect(q)?'Your reply — listen & repeat':'Suggested reply — listen & repeat')+'</div><p lang="fr">'+esc(q.options[q.answer])+'</p>'+audioButtons(q.options[q.answer])+'</div><div class="dialogue"><div class="speaker">'+esc(q.speaker)+'</div><p lang="fr">'+esc(q.reply)+'</p><p class="muted">'+esc(q.replyEn)+'</p>'+audioButtons(q.reply)+'</div>':''):'')+'<div class="actionrow">'+(xpChecked?'<button class="primary" onclick="nextXp()">'+(xpStep+1===n?'See results':'Continue')+'</button>':'<button class="primary" '+((ordered?xpOrder.length!==q.tokens.length:xpChoice<0)?'disabled':'')+' onclick="checkXp()">Check answer</button>')+'</div></div>'}
 function chooseXp(i){const q=xp?.items[xpStep];if(!xpChecked&&Number.isInteger(i)&&i>=0&&i<(q?.options?.length||0)){xpChoice=i;render();if(xp.kind==='practice'&&xp.id==='natural'&&st.voice)speak(q.options[i],1)}}
 function addXpWord(i){const q=xp?.items[xpStep];if(!xpChecked&&q?.type==='order'&&Number.isInteger(i)&&i>=0&&i<q.tokens.length&&!xpOrder.includes(i)){xpOrder.push(i);render();if(st.voice)speak(q.tokens[i],1)}}
@@ -495,3 +724,43 @@ function removeXpWord(i){if(!xpChecked){xpOrder.splice(i,1);render()}}
 function xpCorrect(q){return q.type==='order'?JSON.stringify(xpOrder.map(i=>q.tokens[i]))===JSON.stringify(q.correct):xpChoice===q.answer}
 function checkXp(){if(xpChecked)return;let q=xp.items[xpStep];if(q.type==='order'?xpOrder.length!==q.tokens.length:xpChoice<0)return;xpChecked=true;if(xpCorrect(q))xpScore++;render()}
 function nextXp(){if(!xpChecked)return;xpStep++;xpChecked=false;xpChoice=-1;xpOrder=[];xpTranscript=false;if(xpStep>=xp.items.length){if(xp.kind==='level'){let course=xpScore<=5?'survival':xpScore<=9?'everyday':'real';st.levelResult={score:xpScore,course}}else if(xp.kind==='immersion'&&!st.immersionDone.includes(xp.id))st.immersionDone.push(xp.id);else if(xp.kind==='practice'&&!st.labDone.includes(xp.id))st.labDone.push(xp.id);save()}render();window.scrollTo(0,0)}
+
+// Branching immersion uses its own state so practice lab and level check keep their existing behaviour.
+function startBranchImmersion(){
+  xp.branch={node:'start',choice:-1,checked:false,history:[],complete:false};
+  page='exercise';render();window.scrollTo(0,0);
+}
+function chooseBranch(i){
+  const b=xp?.branch,n=xp?.story?.nodes[b?.node];
+  if(!n||b.checked||!Number.isInteger(i)||i<0||i>=n.choices.length)return;
+  b.choice=i;render();
+}
+function checkBranch(){
+  const b=xp?.branch,n=xp?.story?.nodes[b?.node];
+  if(!n||b.checked||b.choice<0||!n.choices[b.choice])return;
+  b.checked=true;render();
+}
+function retryBranch(){
+  const b=xp?.branch,n=xp?.story?.nodes[b?.node];
+  if(!n||!b.checked||n.choices[b.choice]?.next!==null)return;
+  b.choice=-1;b.checked=false;render();
+}
+function nextBranch(){
+  const b=xp?.branch,n=xp?.story?.nodes[b?.node],c=n?.choices[b?.choice];
+  if(!b?.checked||!c?.next)return;
+  b.history.push({speaker:n.speaker,line:n.line,translation:n.translation,reply:c.fr,replyEn:c.en});
+  if(c.next==='done'){
+    b.complete=true;
+    if(!st.immersionDone.includes(xp.id)){st.immersionDone.push(xp.id);save()}
+  }else if(xp.story.nodes[c.next]){
+    b.node=c.next;b.choice=-1;b.checked=false;
+  }
+  render();window.scrollTo(0,0);
+}
+function branchImmersionView(){
+  const s=xp.story,b=xp.branch,english=st.showTranslations!==false;
+  if(b.complete){const ending=immersionEndings[s.id];return '<div class="lessonwrap"><div class="eyebrow">Story complete</div><h1 class="heading">Bien joué.</h1><p class="sub">'+esc(s.title)+'</p><div class="panel"><h2>Conversation complete</h2><p>You navigated the situation in French. Try a different reply next time to explore another way the conversation can unfold.</p>'+ (ending?'<div class="dialogue"><div class="speaker">'+esc(ending[0])+'</div><p lang="fr">'+esc(ending[1])+'</p>'+(english?'<p class="muted">'+esc(ending[2])+'</p>':'')+audioButtons(ending[1])+'</div>':'') +'<div class="actionrow"><button class="secondary" onclick="toggleTranslations()">'+(english?'Hide English':'Show English')+'</button></div><details><summary>Review your conversation</summary>'+b.history.map(h=>'<div class="dialogue"><div class="speaker">'+esc(h.speaker)+'</div><p lang="fr">'+esc(h.line)+'</p>'+(english?'<p class="muted">'+esc(h.translation)+'</p>':'')+audioButtons(h.line)+'</div><div class="dialogue"><div class="speaker">Your reply</div><p lang="fr">'+esc(h.reply)+'</p>'+(english?'<p class="muted">'+esc(h.replyEn)+'</p>':'')+audioButtons(h.reply)+'</div>').join('')+'</details></div><div class="actionrow"><button class="secondary" onclick="startXp()">Try another route</button><button class="primary" onclick="xpExit()">Back to immersion</button></div></div>';}
+  const n=s.nodes[b.node],c=n.choices[b.choice],valid=!!c?.next;
+  return '<div class="lessonwrap"><button class="back" onclick="xpExit()">‹ Immersion</button><div class="eyebrow">'+esc(s.place)+' · '+esc(s.level)+'</div><h1 class="heading">'+esc(s.title)+'</h1><p class="sub">'+esc(n.goal)+'</p><div class="dialogue bilingual-dialogue"><div class="dialogue-top"><span>'+esc(n.speaker)+'</span><button class="translation-toggle" aria-pressed="'+english+'" onclick="toggleTranslations()">'+(english?'Hide English':'Show English')+'</button></div><p lang="fr">'+esc(n.line)+'</p>'+(english?'<p class="muted">'+esc(n.translation)+'</p>':'')+audioButtons(n.line)+'</div><div class="sectionhead"><h2>What would you say?</h2></div>'+n.choices.map((o,i)=>'<button class="option '+(b.choice===i?(b.checked?(valid?'right':'wrong'):'chosen'):'')+'" '+(b.checked?'disabled':'onclick="chooseBranch('+i+')"')+'>'+esc(o.fr)+'</button>').join('')+
+  (b.checked?'<div class="feedback '+(valid?'':'bad')+'"><strong>'+(valid?'That works!':'Try another reply.')+'</strong><p>'+esc(c.note)+'</p></div><div class="dialogue"><div class="speaker">'+(valid?'Your reply — listen &amp; repeat':'Your selected reply')+'</div><p lang="fr">'+esc(c.fr)+'</p>' +(english?'<p class="muted">'+esc(c.en)+'</p>':'')+(valid?audioButtons(c.fr):'')+'</div>':'')+'<div class="actionrow">'+(b.checked?(valid?'<button class="primary" onclick="nextBranch()">'+(c.next==='done'?'Finish conversation':'Continue')+'</button>':'<button class="primary" onclick="retryBranch()">Try again</button>'):'<button class="primary" '+(b.choice<0?'disabled':'')+' onclick="checkBranch()">Check reply</button>')+'</div></div>';
+}
