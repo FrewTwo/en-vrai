@@ -7,14 +7,18 @@ let recapId=null,recapStep=0,recapChoice=-1,recapChecked=false,recapScore=0,reca
 let toolFilter='All',toolIndex=0,toolChoice=-1,toolChecked=false;
 let welcomeFlow=!st.welcomeSeen;
 let page=welcomeFlow?'welcome':'home',current=null,step=0,choice=-1,checked=false,score=0,slangIdx=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000)%slang.length,reviewQueue=[],reviewPos=0,isReview=false;
-const today=slangIdx;
+let today=slangIdx;
+// Local calendar date, independent of DST and UTC midnight.
+function localDayNumber(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
+function refreshDailyCards(){const day=localDayNumber();const nextSlang=day%slang.length,nextIdiom=day%idioms.length;const changed=today!==nextSlang||dailyIdiom!==nextIdiom;today=nextSlang;dailyIdiom=nextIdiom;return changed}
+function refreshDailyHome(){if(page==='home'&&refreshDailyCards())render()}
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 function save(){try{localStorage.setItem('envrai-v1',JSON.stringify(st))}catch{}}
 function nav(to){welcomeFlow=false;vocabStudying=false;vocabStudyDone=false;vocabEdit=null;toolFilter='All';toolIndex=-1;toolChoice=-1;toolChecked=false;page=to;current=null;isReview=false;render();window.scrollTo(0,0)}
 const navItems=[['home','⌂','Home'],['learn','▤','Learn'],['review','↻','Review'],['profile','◎','Profile']];
 function navigation(){return navItems.map(([id,i,n,short])=>'<button class="'+((page===id||(id==='learn'&&['course','lesson','recap','recapRefresh','pronunciation','grammar','vocabulary','growth','cultureDetail','exercise'].includes(page))||(id==='home'&&['slang','idiom'].includes(page)))?'active':'')+'" onclick="nav(\''+id+'\')" aria-label="'+n+'"><span class="navicon" aria-hidden="true">'+i+'</span><span class="longname'+(short?' has-short':'')+'">'+n+'</span>'+(short?'<span class="shortname">'+short+'</span>':'')+'</button>').join('')}
 function logo(){return 'en vrai<b>.</b>'}
-function render(){if(page==='welcome'){app.innerHTML=welcomeView();return}if(welcomeFlow&&page==='exercise'){app.innerHTML='<div class="welcome-exercise"><div class="welcome-brand">'+logo()+'</div><main>'+xpView()+'</main></div>';return}app.innerHTML='<div class="shell"><aside class="side"><div class="logo">'+logo()+'</div><p class="tag">Learn French. For real.</p><nav class="nav" aria-label="Main navigation">'+navigation()+'</nav><div class="sidefoot">Your pace. Your French.<br>No streaks. No pressure.</div></aside><main class="main"><div class="mobilebrand">'+logo()+'</div>'+view()+'</main><nav class="bottom" aria-label="Mobile navigation">'+navigation()+'</nav></div>'}
+function render(){if(page==='home')refreshDailyCards();if(page==='welcome'){app.innerHTML=welcomeView();return}if(welcomeFlow&&page==='exercise'){app.innerHTML='<div class="welcome-exercise"><div class="welcome-brand">'+logo()+'</div><main>'+xpView()+'</main></div>';return}app.innerHTML='<div class="shell"><aside class="side"><div class="logo">'+logo()+'</div><p class="tag">Learn French. For real.</p><nav class="nav" aria-label="Main navigation">'+navigation()+'</nav><div class="sidefoot">Your pace. Your French.<br>No streaks. No pressure.</div></aside><main class="main"><div class="mobilebrand">'+logo()+'</div>'+view()+'</main><nav class="bottom" aria-label="Mobile navigation">'+navigation()+'</nav></div>'}
 function completedCount(c){return c.lessons.filter(l=>st.done.includes(l.id)).length}
 function completedLabel(n){return n+' '+(n===1?'lesson':'lessons')+' completed'}
 function nextInCourse(c){return c?.lessons.find(l=>!st.done.includes(l.id))||null}
@@ -147,3 +151,6 @@ function welcomeView(){let rec=st.levelResult?courses.find(c=>c.id===st.levelRes
 function showWelcome(){welcomeFlow=true;page='welcome';current=null;render();window.scrollTo(0,0)}
 function finishWelcome(course){st.welcomeSeen=true;welcomeFlow=false;save();if(course)openCourse(course);else nav('home')}
 render();
+setInterval(refreshDailyHome,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDailyHome()});
+window.addEventListener('focus',refreshDailyHome);
