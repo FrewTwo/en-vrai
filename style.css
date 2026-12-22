@@ -28,3 +28,23 @@
 .profile-footer a{color:var(--muted);text-underline-offset:3px}
 .profile-footer a:hover{color:var(--gold)}
 .profile-version{font-variant-numeric:tabular-nums}
+
+/* Account-ready welcome and local display name */
+.home-greeting{overflow-wrap:anywhere}
+.welcome-install{border-top:1px solid var(--line);padding-top:17px}
+.welcome-install h3{font-size:15px;margin:0 0 10px}
+.install-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.install-option{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;min-height:60px;color:var(--muted);cursor:not-allowed}
+.install-option:disabled:hover{filter:none;transform:none}
+.install-platform{font-weight:650;font-size:15px;color:var(--text)}
+.install-store{font-size:12px}
+.welcome-install .notice{font-size:12px;margin:8px 0 17px}
+.display-name-form{display:grid;gap:8px}
+.display-name-form label{font-size:13px;font-weight:550}
+.display-name-form input{width:100%;min-width:0;background:#191b1c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.display-name-row{display:flex;gap:10px;align-items:center}
+.display-name-row button{flex-shrink:0}
+.display-name-form .notice{margin:0 0 12px;font-size:12px}
+.welcome-browser{margin-bottom:20px}
+.welcome-browser .welcome-guest{width:100%;min-height:48px;margin-top:3px}
+.welcome-screen{align-items:center}
