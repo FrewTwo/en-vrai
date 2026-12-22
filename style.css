@@ -20,3 +20,11 @@
 .welcome-intro .welcome-tag{font-size:clamp(23px,2.7vw,34px);line-height:1.2;font-weight:600;letter-spacing:-.035em;color:var(--text);margin:14px 0 42px}
 .welcome-intro h1{font-size:clamp(43px,5.4vw,70px)}
 @media(max-width:760px){.welcome-intro .welcome-brand{font-size:clamp(60px,16vw,86px)}.welcome-intro .welcome-tag{font-size:clamp(23px,5.8vw,30px);margin:10px 0 24px}.welcome-intro h1{font-size:clamp(36px,8.8vw,43px);line-height:1.12}}
+/* Compact Profile footer and current build label */
+.profile-footer{margin:32px 0 0;padding:20px 0 8px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.55}
+.profile-footer h2{margin:0 0 4px;font-size:13px;font-weight:650;color:var(--text)}
+.profile-footer p{margin:0 0 8px}
+.profile-footer-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.profile-footer a{color:var(--muted);text-underline-offset:3px}
+.profile-footer a:hover{color:var(--gold)}
+.profile-version{font-variant-numeric:tabular-nums}
