@@ -74,7 +74,7 @@ function accountView(){
   if(!reset)html+='<button class="welcome-account account-google" '+(cfg.googleEnabled?'onclick="signInGoogle()"':'disabled')+'>Continue with Google'+(cfg.googleEnabled?'':' <span>Coming later</span>')+'</button>';
   html+=(register||reset||cfg.signupEnabled!==false?'<button class="quiet account-switch" onclick="switchAccountMode(\''+(register||reset?'login':'register')+'\')">'+(register||reset?'Back to sign in':'New here? Create an account')+'</button>':'')+(register||reset?'':'<button class="quiet account-switch" onclick="switchAccountMode(\'reset\')">Forgot password?</button>');
  }
- return '<main class="welcome-screen">'+intro+'<section class="welcome-panel">'+html+'<p class="account-error" id="account-error" role="alert">'+esc(accountError)+'</p><p class="notice" id="account-notice" aria-live="polite">'+esc(accountNotice)+'</p><p class="account-data-link"><a href="data.html">Privacy &amp; account data</a></p></section></main>';
+ return '<main class="welcome-screen">'+intro+'<section class="welcome-panel">'+html+'<p class="account-error" id="account-error" role="alert">'+esc(accountError)+'</p><p class="notice" id="account-notice" aria-live="polite">'+esc(accountNotice)+'</p><p class="account-data-link"><a href="data.html?v=0.76.5">Privacy &amp; account data</a></p></section></main>';
 }
 function switchAccountMode(mode){if(accountBusy||mode==='register'&&cfg.signupEnabled===false)return;accountMode=mode;accountError='';accountNotice='';render()}
 function setAccountError(message){accountError=message;let el=document.getElementById('account-error');if(el)el.textContent=message}
