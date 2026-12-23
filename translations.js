@@ -1,6 +1,6 @@
 const dialogueTranslations={
 bakery:[
-{en:"Hello! What can I get you?",pairs:[["Bonjour","Hello"],["Je vous sers quoi","What can I get you"]]},
+{en:"Hello! What can I get you?",pairs:[["Bonjour","Hello"],["Qu’est-ce que je vous sers","What can I get you"]]},
 {en:"I’ll have two croissants, please.",pairs:[["Je vais prendre","I’ll have"],["deux croissants","two croissants"],["s’il vous plaît","please"]]}],
 train:[
 {en:"Excuse me, which platform is it for Nantes?",pairs:[["Excusez-moi","Excuse me"],["quel quai","which platform"]]},
