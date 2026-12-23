@@ -71,10 +71,9 @@ function accountView(){
   html+='<button class="quiet" onclick="signOutAccount()">Sign out</button>';
  }else{
   html='<h2>'+(register?'Create your account':reset?'Reset your password':'Welcome to En Vrai.')+'</h2><p class="muted">'+(register?'Save your progress and learn on any device.':reset?'We’ll send you a reset link.':'Sign in to continue learning.')+'</p><form class="display-name-form account-form" onsubmit="submitAccount(event)">'+(register?'<label for="account-name">First name or nickname</label><input id="account-name" required maxlength="40" autocomplete="nickname" placeholder="Alex">':'')+'<label for="account-email">Email address</label><input id="account-email" required type="email" autocomplete="email" maxlength="254">'+(reset?'':'<label for="account-password">Password</label><input id="account-password" required type="password" '+(register?'minlength="12" autocomplete="new-password"':'autocomplete="current-password"')+' maxlength="128">')+'<button class="primary" type="submit" id="account-submit">'+(register?'Create account':reset?'Send reset link':'Sign in')+'</button></form>';
-  if(!reset)html+='<button class="welcome-account account-google" '+(cfg.googleEnabled?'onclick="signInGoogle()"':'disabled')+'>Continue with Google'+(cfg.googleEnabled?'':' <span>Coming later</span>')+'</button>';
   html+=(register||reset||cfg.signupEnabled!==false?'<button class="quiet account-switch" onclick="switchAccountMode(\''+(register||reset?'login':'register')+'\')">'+(register||reset?'Back to sign in':'New here? Create an account')+'</button>':'')+(register||reset?'':'<button class="quiet account-switch" onclick="switchAccountMode(\'reset\')">Forgot password?</button>');
  }
- return '<main class="welcome-screen">'+intro+'<section class="welcome-panel">'+html+'<p class="account-error" id="account-error" role="alert">'+esc(accountError)+'</p><p class="notice" id="account-notice" aria-live="polite">'+esc(accountNotice)+'</p><p class="account-data-link"><a href="data.html?v=0.76.5">Privacy &amp; account data</a></p></section></main>';
+ return '<main class="welcome-screen">'+intro+'<section class="welcome-panel">'+html+'<p class="account-error" id="account-error" role="alert">'+esc(accountError)+'</p><p class="notice" id="account-notice" aria-live="polite">'+esc(accountNotice)+'</p><p class="account-data-link"><a href="data.html?v=0.76.6">Privacy &amp; account data</a></p></section></main>';
 }
 function switchAccountMode(mode){if(accountBusy||mode==='register'&&cfg.signupEnabled===false)return;accountMode=mode;accountError='';accountNotice='';render()}
 function setAccountError(message){accountError=message;let el=document.getElementById('account-error');if(el)el.textContent=message}
@@ -95,10 +94,6 @@ async function submitAccount(event){
   }else{cloudCheck(await cloud.auth.signInWithPassword({email,password}));await loadCloudUser()}
  }catch(e){setAccountError(e.message||'Connection unavailable.')}
  finally{accountBusy=false;if(btn)btn.disabled=false}
-}
-async function signInGoogle(){
- if(!cloud||!cfg.googleEnabled||accountBusy)return;
- try{cloudCheck(await cloud.auth.signInWithOAuth({provider:'google',options:{redirectTo:cfg.redirectUrl}}))}catch(e){setAccountError(e.message)}
 }
 async function changeAccountPassword(event){
  event.preventDefault();if(!recoveryMode||accountBusy)return;accountBusy=true;
