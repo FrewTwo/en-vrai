@@ -2,6 +2,7 @@
 let accountSession=null,accountLoading=true,accountMode='login',accountError='',accountNotice='',accountBusy=false;
 let syncDirty=false,syncBusy=false,syncError='',syncConflict=false;
 let cloud=null,cloudUser=null,authEpoch=0,recoveryMode=false,configured=false;
+let emailRevealed=false,deletePanelOpen=false,accountActionBusy=false,accountActionMessage='',accountActionError=false;
 const legacyKey='envrai-v1';
 const cfg=ENVRAI_ACCOUNT_CONFIG;
 function validateConfig(){
@@ -106,9 +107,11 @@ async function changeAccountPassword(event){
  finally{accountBusy=false}
 }
 function clearAccount(){
+ resetAccountPanel();
  authEpoch++;cloudUser=null;accountSession=null;accountLoading=false;accountMode='login';accountError='';accountNotice='';recoveryMode=false;syncDirty=false;syncBusy=false;syncError='';syncConflict=false;st=JSON.parse(JSON.stringify(initial));page='welcome';current=null;
 }
 function acceptAccount(account){
+ resetAccountPanel();
  accountSession=account;accountLoading=false;accountError='';accountNotice='';syncDirty=false;syncBusy=false;syncError='';syncConflict=false;
  st=normalizedState(account.state);welcomeFlow=!st.welcomeSeen;page=welcomeFlow?'welcome':'home';current=null;isReview=false;vocabStudying=false;vocabStudyDone=false;vocabEdit=null;toolFilter='All';toolIndex=-1;toolChoice=-1;toolChecked=false;
  restoreIdiomHistory();render();window.scrollTo(0,0);
@@ -194,9 +197,54 @@ async function reloadAccountProgress(){
  syncConflict=false;syncDirty=false;await loadCloudUser(true);
 }
 async function signOutAccount(){
+ if(accountActionBusy)return;
  if(syncBusy){alert('Wait until progress has finished saving.');return}
  if(syncDirty&&!confirm('Your latest changes are not saved. Sign out anyway?'))return;
  try{cloudCheck(await cloud.auth.signOut({scope:'local'}));clearAccount();render()}
  catch(e){if(accountSession)alert('Unable to sign out. Try again.');else setAccountError('Unable to sign out. Try again.')}
 }
 window.addEventListener('beforeunload',event=>{if(syncDirty||syncBusy){event.preventDefault();event.returnValue=''}});
+
+
+function resetAccountPanel(){emailRevealed=false;deletePanelOpen=false;accountActionMessage='';accountActionError=false}
+function currentAccountEmail(){return accountSession&&cloudUser?.id===accountSession.id&&typeof cloudUser.email==='string'?cloudUser.email:''}
+function accountSettingsView(){
+ const email=currentAccountEmail();
+ return '<section class="panel account-settings"><h2>Your account</h2><div class="settingsrow"><div><strong>Email address</strong><div class="account-masked" id="account-email-value">'+(emailRevealed&&email?esc(email):'••••••••••••')+'</div></div><button class="secondary" onclick="toggleAccountEmail()" aria-controls="account-email-value" aria-expanded="'+emailRevealed+'" '+(!email?'disabled':'')+'>'+(emailRevealed?'Hide':'Reveal')+'</button></div><div class="settingsrow"><div><strong>Password</strong><div class="account-masked">••••••••••••</div></div><button class="secondary" onclick="requestAccountPasswordReset()" '+(!email||accountActionBusy?'disabled':'')+'>Change</button></div><div class="account-settings-actions"><button class="secondary" onclick="signOutAccount()" '+(accountActionBusy?'disabled':'')+'>Sign out</button><button class="account-danger" onclick="openAccountDeletion()" '+(accountActionBusy?'disabled':'')+'>Delete your account</button></div>'+(deletePanelOpen?'<form class="account-delete-form display-name-form" onsubmit="submitAccountDeletion(event)"><h3>Delete your account?</h3><p>This permanently removes your account and all saved learning progress. It cannot be undone.</p><label for="delete-account-password">Current password</label><input id="delete-account-password" type="password" autocomplete="current-password" maxlength="128" required><label for="delete-account-confirm">Type DELETE to confirm</label><input id="delete-account-confirm" autocomplete="off" spellcheck="false" maxlength="6" required><div class="account-settings-actions"><button class="secondary" type="button" onclick="cancelAccountDeletion()" '+(accountActionBusy?'disabled':'')+'>Cancel</button><button class="account-danger" id="delete-account-submit" type="submit" '+(accountActionBusy?'disabled':'')+'>Permanently delete account</button></div></form>':'')+'<p class="account-action-message'+(accountActionError?' account-error':'')+'" id="account-action-message" role="status">'+esc(accountActionMessage)+'</p></section>';
+}
+function toggleAccountEmail(){if(!currentAccountEmail())return;emailRevealed=!emailRevealed;render()}
+function openAccountDeletion(){if(!accountSession||accountActionBusy)return;emailRevealed=false;deletePanelOpen=true;accountActionMessage='';accountActionError=false;render();document.getElementById('delete-account-password')?.focus?.()}
+function cancelAccountDeletion(){if(accountActionBusy)return;deletePanelOpen=false;accountActionMessage='';accountActionError=false;render()}
+function accountActionStatus(message,isError=false){accountActionMessage=message;accountActionError=isError;const el=document.getElementById('account-action-message');if(el){el.textContent=message;el.classList?.toggle('account-error',isError)}}
+async function requestAccountPasswordReset(){
+ const email=currentAccountEmail();
+ if(!email||accountActionBusy)return;
+ if(!confirm('Send a password reset email to your account address?'))return;
+ accountActionBusy=true;accountActionStatus('Sending reset email…');
+ try{cloudCheck(await cloud.auth.resetPasswordForEmail(email,{redirectTo:cfg.redirectUrl}));accountActionStatus('Check your email to change your password.')}
+ catch(e){accountActionStatus('Could not send the reset email. Please try again.',true)}
+ finally{accountActionBusy=false;if(page==='profile')render()}
+}
+async function submitAccountDeletion(event){
+ event.preventDefault();
+ const owner=accountSession?.id,email=currentAccountEmail(),pwd=document.getElementById('delete-account-password'),typed=document.getElementById('delete-account-confirm');
+ if(!owner||!email||accountActionBusy||!deletePanelOpen)return;
+ if(typed?.value!=='DELETE'){accountActionStatus('Type DELETE to confirm.',true);return}
+ if(syncBusy){accountActionStatus('Wait until the current save has finished.',true);return}
+ const password=pwd?.value;if(!password)return;
+ if(!confirm('Permanently delete this account and all of its learning progress?'))return;
+ accountActionBusy=true;const btn=document.getElementById('delete-account-submit');if(btn)btn.disabled=true;
+ accountActionStatus('Verifying your password…');
+ try{
+  const verified=cloudCheck(await cloud.auth.signInWithPassword({email,password}));
+  if(pwd)pwd.value='';
+  if(verified?.user?.id!==owner||accountSession?.id!==owner)throw Error('Account changed. Sign in again.');
+  accountActionStatus('Deleting your account…');
+  const deleted=cloudCheck(await cloud.rpc('envrai_delete_my_account',{expected_user:owner}));
+  if(deleted!==true)throw Error('Deletion not confirmed.');
+  try{await cloud.auth.signOut({scope:'local'})}catch{}
+  clearAccount();accountNotice='Your account has been deleted.';render();
+ }catch(e){if(pwd)pwd.value='';accountActionStatus('Account deletion could not be completed. Verify your password and try again, or contact support.',true)}
+ finally{accountActionBusy=false;if(btn)btn.disabled=false}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&emailRevealed){emailRevealed=false;if(page==='profile')render()}});
