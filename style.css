@@ -78,3 +78,11 @@
 .account-action-message{margin:12px 0 0;color:var(--muted);font-size:13px}
 .account-action-message:empty{display:none;margin:0}
 .account-action-message.account-error{color:var(--red)}
+
+/* App download: desktop navigation, mobile access via Profile. */
+.download-panel{max-width:560px}
+.download-panel .notice{margin:12px 0 0}
+.profile-download{display:none}
+@media(max-width:620px){.profile-download{display:block}}
+@media(max-width:350px){.download-panel .install-options{grid-template-columns:1fr}}
+@media(min-width:621px) and (max-width:850px){.nav button[aria-label="Download En Vrai"]{gap:8px;font-size:14px;padding-inline:9px}.nav button[aria-label="Download En Vrai"] .navicon{flex-shrink:0}}
