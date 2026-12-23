@@ -13,7 +13,7 @@ function optionText(s,q){const k=ipaKey(s);return (FR_IPA_OPTIONS[ipaKey(q.q)]||
 // English-friendly approximation of the precomputed French IPA.
 // Hyphens separate syllables. Nasal n marks vowel nasalization, not a separate n sound.
 const SIMPLE_VOWELS=Object.freeze({
- 'a':'ah','ɑ':'ah','ɛ':'eh','e':'ay','i':'ee','y':'oo','u':'oo','o':'oh','ɔ':'aw','ə':'uh','ø':'uh','œ':'uh',
+ 'a':'ah','ɑ':'ah','ɛ':'eh','e':'ay','i':'ee','y':'ew','u':'oo','o':'oh','ɔ':'aw','ə':'uh','ø':'eu','œ':'eu',
  'ɑ̃':'ahn','ã':'ahn','ɛ̃':'ehn','ɔ̃':'ohn','œ̃':'uhn','ɪ':'ih','ɒ':'aw','ʌ':'uh','ʊ':'oo','æ':'a'
 });
 const SIMPLE_CONSONANTS=Object.freeze({
@@ -53,6 +53,28 @@ function setPronunciationMode(mode){
 function pronunciationSettings(){
  const mode=pronunciationMode();
  const options=[['simple','Simple pronunciation'],['ipa','International Phonetic Alphabet (IPA)'],['off','Off']];
- const help=mode==='simple'?'Approximate English spelling. In nasal vowels (ahn, ehn, ohn, uhn), the n is not a separate sound. French u, eu and r differ from English.':mode==='ipa'?'Standard IPA symbols for French pronunciation.':'Hides pronunciation hints in learning activities.';
- return '<div class="settingsrow pronunciation-settings"><div><label for="pronunciation-mode"><strong>Pronunciation hints</strong></label><div class="notice">Choose how French pronunciation is displayed.</div><select id="pronunciation-mode" class="pronunciation-select" onchange="setPronunciationMode(this.value)">'+options.map(([id,label])=>'<option value="'+id+'"'+(mode===id?' selected':'')+'>'+label+'</option>').join('')+'</select><div class="pronunciation-example">Tu fais quoi ?'+ipaLine('Tu fais quoi ?')+'</div><p class="notice pronunciation-help">'+help+'</p></div></div>';
+ const help=mode==='simple'?'An English-friendly approximation, not an exact pronunciation.':mode==='ipa'?'Standard IPA symbols for French pronunciation.':'Hides pronunciation hints in learning activities.';
+ return '<div class="settingsrow pronunciation-settings"><div><label for="pronunciation-mode"><strong>Pronunciation hints</strong></label><div class="notice">Choose how French pronunciation is displayed.</div><select id="pronunciation-mode" class="pronunciation-select" onchange="setPronunciationMode(this.value)">'+options.map(([id,label])=>'<option value="'+id+'"'+(mode===id?' selected':'')+'>'+label+'</option>').join('')+'</select><div class="pronunciation-example">Tu fais quoi ?'+ipaLine('Tu fais quoi ?')+'</div><p class="notice pronunciation-help">'+help+'</p>'+pronunciationGuide()+'</div></div>';
+}
+
+// One compact reference, available within lessons and in the profile.
+function pronunciationGuide(){
+ if(pronunciationMode()!=='simple')return '';
+ return '<details class="pronunciation-guide"><summary>Pronunciation guide</summary><dl>'+
+ '<dt>zh</dt><dd>Like the s in vi<strong>s</strong>ion or mea<strong>s</strong>ure, not the j in John.</dd>'+
+ '<dt>ew</dt><dd>Say ee as in see while rounding your lips. No extra y or w sound. This is the French u, as in tu.</dd>'+
+ '<dt>oo</dt><dd>Like the oo in food. This is the French ou, as in vous.</dd>'+
+ '<dt>eu</dt><dd>A rounded vowel: start with eh or ay and round your lips. Keep it short, as in deux or sœur.</dd>'+
+ '<dt>ahn, ehn, ohn, uhn</dt><dd>Nasal vowels: let air pass through your nose without saying a separate n. Examples: sans, pain, bon, un.</dd>'+
+ '<dt>eh, ay</dt><dd>Use eh as in bed; for ay, start with the vowel in day but stop before the glide.</dd>'+
+ '<dt>r</dt><dd>French r is usually made at the back of the mouth, unlike the usual American English r.</dd>'+
+ '</dl><p>Hyphens separate syllables. These hints are approximate; use the French audio or IPA when you can.</p></details>';
+}
+function comparablePronunciationText(s){return ipaKey(s).replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
+function explanationText(s,shown=[]){
+ const key=ipaKey(s);
+ const phrases=FR_IPA[key]?[key]:FR_IPA_MIXED[key]||[];
+ const visible=shown.filter(v=>typeof v==='string').map(v=>' '+comparablePronunciationText(v)+' ');
+ const novel=phrases.filter(v=>{const p=comparablePronunciationText(v);return p&&!visible.some(text=>text.includes(' '+p+' '))});
+ return esc(s)+ipaList(novel);
 }
