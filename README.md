@@ -1,4 +1,4 @@
-# En Vrai — version 0.75 (web beta)
+# En Vrai — version 0.76.4 (web beta)
 A static educational web app. No build, account, API key, or external runtime service is required. 
 Open index.html in a browser or deploy these files together at the root of a static site. All JS and CSS paths are relative. Browser-local progress is specific to the origin and device; it is not synchronized or migrated from the ChatGPT site. Speech synthesis depends on available browser/device voices.
 
