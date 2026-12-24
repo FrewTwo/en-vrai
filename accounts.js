@@ -14,9 +14,11 @@ const cleanString=(v,n)=>typeof v==='string'?Array.from(v).slice(0,n).join(''):'
 const bounded=(v,max=1000000000000000,min=0)=>Number.isSafeInteger(v)&&v>=min&&v<=max?v:min;
 function normalizedState(source){
  const out=JSON.parse(JSON.stringify(initial));if(!plainObject(source))return out;
- for(const k of ['done','mistakes','toolDone','recapDismissed','vocabSaved','vocabKnown','immersionDone','labDone']){
+ for(const k of ['perfectLessons','perfectRecaps','achievements','done','mistakes','toolDone','recapDismissed','vocabSaved','vocabKnown','immersionDone','labDone']){
   if(Array.isArray(source[k]))out[k]=[...new Set(source[k].filter(safeId))];
  }
+ out.achievements=out.achievements.filter(id=>achievementIds.has(id));
+ out.perfectLessons=out.perfectLessons.filter(id=>all.some(l=>l.id===id)&&out.done.includes(id));
  for(const k of ['saved','seen','idiomSeen','cultureDone']){
   if(Array.isArray(source[k]))out[k]=[...new Set(source[k].filter(v=>Number.isSafeInteger(v)&&v>=0&&v<10000))];
  }
@@ -74,7 +76,7 @@ function accountView(){
   html='<h2>'+(register?'Create your account':reset?'Reset your password':'Welcome to En Vrai.')+'</h2><p class="muted">'+(register?'Save your progress and learn on any device.':reset?'We’ll send you a reset link.':'Sign in to continue learning.')+'</p><form class="display-name-form account-form" onsubmit="submitAccount(event)">'+(register?'<label for="account-name">First name or nickname</label><input id="account-name" required maxlength="40" autocomplete="nickname" placeholder="Alex">':'')+'<label for="account-email">Email address</label><input id="account-email" required type="email" autocomplete="email" maxlength="254">'+(reset?'':'<label for="account-password">Password</label><input id="account-password" required type="password" '+(register?'minlength="12" autocomplete="new-password"':'autocomplete="current-password"')+' maxlength="128">')+'<button class="primary" type="submit" id="account-submit">'+(register?'Create account':reset?'Send reset link':'Sign in')+'</button></form>';
   html+=(register||reset||cfg.signupEnabled!==false?'<button class="quiet account-switch" onclick="switchAccountMode(\''+(register||reset?'login':'register')+'\')">'+(register||reset?'Back to sign in':'New here? Create an account')+'</button>':'')+(register||reset?'':'<button class="quiet account-switch" onclick="switchAccountMode(\'reset\')">Forgot password?</button>');
  }
- return '<main class="welcome-screen">'+intro+'<section class="welcome-panel">'+html+'<p class="account-error" id="account-error" role="alert">'+esc(accountError)+'</p><p class="notice" id="account-notice" aria-live="polite">'+esc(accountNotice)+'</p><p class="account-data-link"><a href="data.html?v=0.78">Privacy &amp; account data</a></p></section></main>';
+ return '<main class="welcome-screen">'+intro+'<section class="welcome-panel">'+html+'<p class="account-error" id="account-error" role="alert">'+esc(accountError)+'</p><p class="notice" id="account-notice" aria-live="polite">'+esc(accountNotice)+'</p><p class="account-data-link"><a href="data.html?v=0.79">Privacy &amp; account data</a></p></section></main>';
 }
 function switchAccountMode(mode){if(accountBusy||mode==='register'&&cfg.signupEnabled===false)return;accountMode=mode;accountError='';accountNotice='';render()}
 function setAccountError(message){accountError=message;let el=document.getElementById('account-error');if(el)el.textContent=message}
@@ -103,14 +105,14 @@ async function changeAccountPassword(event){
  finally{accountBusy=false}
 }
 function clearAccount(){
- resetAccountPanel();
+ resetAccountPanel();resetAchievementRates();
  authEpoch++;cloudUser=null;accountSession=null;accountLoading=false;accountMode='login';accountError='';accountNotice='';recoveryMode=false;syncDirty=false;syncBusy=false;syncError='';syncConflict=false;st=JSON.parse(JSON.stringify(initial));page='welcome';current=null;
 }
 function acceptAccount(account){
- resetAccountPanel();
+ resetAccountPanel();resetAchievementRates();
  accountSession=account;accountLoading=false;accountError='';accountNotice='';syncDirty=false;syncBusy=false;syncError='';syncConflict=false;
  st=normalizedState(account.state);welcomeFlow=!st.welcomeSeen;page=welcomeFlow?'welcome':'home';current=null;isReview=false;vocabStudying=false;vocabStudyDone=false;vocabEdit=null;toolFilter='All';toolIndex=-1;toolChoice=-1;toolChecked=false;
- restoreIdiomHistory();render();window.scrollTo(0,0);
+ restoreIdiomHistory();migrateAchievements();render();window.scrollTo(0,0);
 }
 async function loadCloudUser(force=false){
  if(!cloud||recoveryMode)return;

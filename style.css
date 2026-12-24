@@ -111,3 +111,33 @@
 .pronunciation-guide dt{color:var(--gold);font-weight:600;overflow-wrap:anywhere}
 .pronunciation-guide dd{margin:0;line-height:1.55}
 .pronunciation-guide p{margin:10px 0 2px}
+
+/* Profile achievements */
+.achievement-section{margin:28px 0}
+.achievement-progress{height:6px;border-radius:20px;background:#303234;overflow:hidden;margin:12px 0 18px}
+.achievement-progress>span{display:block;height:100%;border-radius:20px;background:#cda77c}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.achievement-card{--rarity:#b0b3b5;display:flex;align-items:flex-start;gap:12px;padding:17px;border-radius:14px;background:#202223;border:1px solid #353738;min-width:0}
+.achievement-card.rarity-uncommon{--rarity:#91bf97}
+.achievement-card.rarity-rare{--rarity:#91b5ed}
+.achievement-card.rarity-epic{--rarity:#c1a8e8}
+.achievement-card.rarity-legendary{--rarity:#d5ad79;border-color:#554937}
+.achievement-icon{display:grid;place-items:center;flex:0 0 44px;height:44px;background:color-mix(in srgb,var(--rarity) 13%,#222);border-radius:12px;color:var(--rarity);font-size:25px;line-height:1}
+.achievement-copy{min-width:0;flex:1}
+.achievement-copy h3{margin:0 0 5px;font-size:16px;line-height:1.35}
+.achievement-copy p{margin:0 0 8px;color:#b8b8b5;font-size:13px;line-height:1.45}
+.achievement-meta{display:flex;gap:7px 12px;flex-wrap:wrap;font-size:12px;color:#aaa}
+.achievement-rarity{color:var(--rarity);font-weight:600}
+.achievement-empty{padding:18px;border:1px solid #303233;border-radius:13px}
+.profile-settings-link{width:100%;display:flex;align-items:center;text-align:left;gap:12px;border:1px solid #37393a;background:#202223;color:inherit;border-radius:14px;padding:17px 18px;cursor:pointer;margin:24px 0}
+.profile-settings-link span:first-child{color:#cda77c;font-size:21px}
+.profile-settings-link span:last-child{margin-left:auto;color:#aaa;font-size:20px}
+@media(max-width:650px){.achievement-grid{grid-template-columns:1fr}.achievement-card{padding:15px}.achievement-icon{flex-basis:40px;height:40px}}
+.profile-identity{display:flex;align-items:flex-start;gap:18px}
+.profile-avatar{display:grid;place-items:center;flex:0 0 64px;height:64px;border-radius:20px;background:#362f26;color:#d0aa81;font:36px Georgia,serif}
+.profile-identity-copy{min-width:0;flex:1}
+.profile-identity h2{margin:0 0 7px;overflow-wrap:anywhere}
+.profile-name-edit{margin:8px 0}
+.profile-name-edit summary{color:#c6c3be;font-size:13px;cursor:pointer;width:max-content}
+.profile-name-edit form{margin-top:14px}
+@media(max-width:480px){.profile-identity{gap:12px}.profile-avatar{flex-basis:50px;height:50px;font-size:28px}.profile-name-edit .display-name-row{flex-wrap:wrap}}
